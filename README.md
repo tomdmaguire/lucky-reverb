@@ -64,14 +64,15 @@ ctest --test-dir build                                    # unit tests
 LUCKY_SEVEN_IR_ROOT="$HOME/Music/Lucky Seven/IRs" \
   build/LuckySevenTests_artefacts/Release/LuckySevenTests  # also checks the real Bricasti library
 build/LuckySevenBench_artefacts/Release/LuckySevenBench <ir.wav> [decay ratio] [block size] [host rate]
+build/LuckySevenBench_artefacts/Release/LuckySevenBench --paced <ir.wav | synthetic:30> [host rate] [block size]
 build/LuckySevenProbe_artefacts/Release/LuckySevenProbe <plugin.vst3> <parameter name>
 build/LuckySevenProbe_artefacts/Release/LuckySevenProbe <plugin.vst3> --timing [block size]
-build/LuckySevenSnapshot <out.png> [list|active|timing|search:<text>|mapsearch:<text>|hover:<id>|150%]
+build/LuckySevenSnapshot <out.png> [list|active|timing|download-failed|search:<text>|mapsearch:<text>|hover:<id>|150%]
 build/LuckySevenSnapshot --check-state                        # A/B and save/restore check
 build/LuckySevenSnapshot --check-keys                         # keyboard navigation check
 ```
 
-`LuckySevenBench` measures CPU cost per instance. `LuckySevenProbe` hosts any VST3 and measures how its mix knob sets dry and wet levels, or with `--timing` its per-block CPU cost.
+`LuckySevenBench` measures CPU cost per instance; `--paced` runs at the speed of a real audio device and counts tail samples the background thread missed. `LuckySevenProbe` measures Lucky Seven's mix law and per-block CPU (or another plug-in's, if its licence allows).
 
 ## Licence
 

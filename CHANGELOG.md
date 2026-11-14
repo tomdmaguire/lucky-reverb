@@ -6,8 +6,11 @@
 - Long or damaged audio files in an IR folder no longer crash your DAW: anything over 30 seconds is cut to 30 seconds, and files that can't be impulse responses are skipped. File names with very long numbers no longer crash it either.
 - With no IRs installed, Lucky Seven stays silent instead of passing your dry signal through (which doubled it on a return track in Send mode).
 - A single invalid sample from another plug-in no longer breaks the reverb until playback restarts.
+- If a program can't be found or read (for example a session from another computer), the reverb goes silent and the program name says "Missing" instead of quietly playing another program. It loads by itself once you add its folder.
+- Cancelling the Bricasti download stops it straight away, a failed or incomplete download (or a full disk) is reported instead of half-installed, and you can open Samplicity's downloads page from there to fetch the IRs yourself.
+- The map stays smooth with very large IR libraries, and long IRs at high sample rates use less memory.
 - Lucky Seven now appears under Lucky Labs in your DAW's plug-in list. Rescan plug-ins after updating. Existing sessions still load it.
-- High Cut is now Damping. Instead of filtering the whole reverb evenly, it makes high frequencies die away faster, so the start of the reverb darkens a little and the tail a lot. It goes down to 250 Hz for really dark reverbs. Saved sessions, including A/B slots, keep their setting, which now sets the damping frequency.
+- High Cut is now Damping. Instead of filtering the whole reverb evenly, it makes high frequencies die away faster, so the start of the reverb darkens a little and the tail a lot. It goes down to 250 Hz for really dark reverbs. Saved sessions, including A/B slots, keep their setting, which now sets the damping frequency. High Cut automation recorded with an older version plays back at different frequencies, because the range changed; redraw it if you used it.
 - While you turn Decay or Damping, the part of the knob's arc you haven't heard yet shows in grey; the sound updates as soon as you pause, without letting go of the mouse.
 - The arrow keys always browse the map or list on screen: no need to click it first, even after switching views or while turning a knob.
 - Switching programs is around three times faster.
