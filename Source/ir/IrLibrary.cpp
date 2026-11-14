@@ -5,6 +5,14 @@
 namespace lucky
 {
 
+namespace
+{
+constexpr unsigned int maxIrChannels = 8;
+constexpr double minIrSampleRate = 8000.0;
+constexpr double maxIrSampleRate = 384000.0;
+constexpr double truncationFadeSeconds = 0.05;
+} // namespace
+
 juce::String IrEntry::id() const
 {
     return (number > 0 ? category + "/" + juce::String (number).paddedLeft ('0', 2) + " " + name
@@ -26,7 +34,7 @@ juce::File IrEntry::fileForRate (double sampleRate) const
 
 std::optional<ParsedIrName> parseIrFileName (const juce::String& fileName)
 {
-    static const std::regex pattern (R"(^(\d+) ([A-Za-z]+) (\d+) (.+), (44(?:\.1)?|48|88(?:\.2)?|96)K\.wav$)", std::regex::icase);
+    static const std::regex pattern (R"(^(\d{1,3}) ([A-Za-z]+) (\d{1,3}) (.+), (44(?:\.1)?|48|88(?:\.2)?|96)K\.wav$)", std::regex::icase);
 
     std::smatch match;
     const auto text = fileName.toStdString();
@@ -222,11 +230,27 @@ juce::AudioBuffer<float> readIrFile (const juce::File& file, double& sampleRateO
     formats.registerBasicFormats();
 
     const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
-    if (reader == nullptr)
+    if (reader == nullptr || reader->numChannels < 1 || reader->numChannels > maxIrChannels
+        || reader->sampleRate < minIrSampleRate || reader->sampleRate > maxIrSampleRate || reader->lengthInSamples <= 0)
         return {};
 
-    juce::AudioBuffer<float> buffer (static_cast<int> (reader->numChannels), static_cast<int> (reader->lengthInSamples));
-    reader->read (&buffer, 0, buffer.getNumSamples(), 0, true, true);
+    const auto maxSamples = static_cast<juce::int64> (maxIrSeconds * reader->sampleRate);
+    const auto length = static_cast<int> (std::min (reader->lengthInSamples, maxSamples));
+    juce::AudioBuffer<float> buffer (static_cast<int> (reader->numChannels), length);
+    reader->read (&buffer, 0, length, 0, true, true);
+
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+    {
+        auto* data = buffer.getWritePointer (ch);
+        std::replace_if (data, data + length, [] (float sample) { return ! std::isfinite (sample); }, 0.0f);
+    }
+
+    if (reader->lengthInSamples > maxSamples)
+    {
+        const auto fade = std::min (length, static_cast<int> (truncationFadeSeconds * reader->sampleRate));
+        buffer.applyGainRamp (length - fade, fade, 1.0f, 0.0f);
+    }
+
     sampleRateOut = reader->sampleRate;
     return buffer;
 }

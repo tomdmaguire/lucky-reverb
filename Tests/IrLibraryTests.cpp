@@ -29,6 +29,10 @@ public:
         expect (! lucky::parseIrFileName ("1 Halls 01 Large Hall, 48K L.wav").has_value());
         expect (! lucky::parseIrFileName ("readme.wav").has_value());
 
+        beginTest ("rejects names with long numbers instead of overflowing");
+        expect (! lucky::parseIrFileName ("20231015120000 Take 1 Room, 48K.wav").has_value());
+        expect (! lucky::parseIrFileName ("1 Halls 99999999999 Room, 48K.wav").has_value());
+
         beginTest ("builds stable ids");
         lucky::IrEntry entry { 1, "Halls", 4, "Large & Near", {}, {}, {} };
         expectEquals (entry.id(), juce::String ("Halls/04 Large & Near"));
@@ -89,9 +93,53 @@ public:
         root.deleteRecursively();
 
         testMultipleRootsAndPairs();
+        testReadLimits();
     }
 
 private:
+    void testReadLimits()
+    {
+        const auto workspace = juce::File::createTempFile ("lucky-seven-limits");
+        constexpr double rate = 8000.0;
+
+        beginTest ("reads at most 30 s of a long file and fades out the cut");
+        juce::AudioBuffer<float> longFile (1, static_cast<int> (40.0 * rate));
+        juce::FloatVectorOperations::fill (longFile.getWritePointer (0), 0.5f, longFile.getNumSamples());
+        const auto longPath = workspace.getChildFile ("Long.wav");
+        writeBuffer (longPath, longFile, rate, 24);
+        double readRate = 0.0;
+        const auto capped = lucky::readIrFile (longPath, readRate);
+        expectEquals (capped.getNumSamples(), static_cast<int> (lucky::maxIrSeconds * rate));
+        expectWithinAbsoluteError (capped.getSample (0, 0), 0.5f, 1.0e-4f);
+        expectLessThan (std::abs (capped.getSample (0, capped.getNumSamples() - 1)), 0.01f);
+
+        beginTest ("turns non-finite samples into silence");
+        juce::AudioBuffer<float> broken (2, 64);
+        broken.clear();
+        broken.setSample (0, 3, std::numeric_limits<float>::quiet_NaN());
+        broken.setSample (1, 5, std::numeric_limits<float>::infinity());
+        broken.setSample (0, 0, 1.0f);
+        const auto brokenPath = workspace.getChildFile ("Broken.wav");
+        writeBuffer (brokenPath, broken, rate, 32);
+        const auto cleaned = lucky::readIrFile (brokenPath, readRate);
+        expectEquals (cleaned.getNumSamples(), 64);
+        expectEquals (cleaned.getSample (0, 3), 0.0f);
+        expectEquals (cleaned.getSample (1, 5), 0.0f);
+        expectEquals (cleaned.getSample (0, 0), 1.0f);
+
+        workspace.deleteRecursively();
+    }
+
+    static void writeBuffer (const juce::File& file, const juce::AudioBuffer<float>& buffer, double rate, int bits)
+    {
+        file.getParentDirectory().createDirectory();
+        juce::WavAudioFormat format;
+        std::unique_ptr<juce::OutputStream> stream = file.createOutputStream();
+        const auto options = juce::AudioFormatWriterOptions().withSampleRate (rate).withNumChannels (buffer.getNumChannels()).withBitsPerSample (bits);
+        if (auto writer = format.createWriterFor (stream, options))
+            writer->writeFromAudioSampleBuffer (buffer, 0, buffer.getNumSamples());
+    }
+
     void testMultipleRootsAndPairs()
     {
         const auto workspace = juce::File::createTempFile ("lucky-seven-roots");

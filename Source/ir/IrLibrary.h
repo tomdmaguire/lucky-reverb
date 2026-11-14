@@ -70,7 +70,11 @@ std::vector<IrEntry> scanLibrary (const juce::Array<juce::File>& roots);
 /** Single-root convenience overload of scanLibrary. */
 std::vector<IrEntry> scanLibrary (const juce::File& root);
 
-/** Reads an audio file into a buffer; returns an empty buffer on failure. */
+/** Longest IR read from a file; anything longer is cut here with a short fade. */
+constexpr double maxIrSeconds = 30.0;
+
+/** Reads up to maxIrSeconds of an audio file into a buffer with non-finite samples zeroed; returns an empty buffer on
+    failure or for files that can't be an impulse response (no or too many channels, implausible sample rate). */
 juce::AudioBuffer<float> readIrFile (const juce::File& file, double& sampleRateOut);
 
 /** Reads a program at the file closest to sampleRate; L/R pairs become one 4-channel LL/LR/RL/RR buffer. */

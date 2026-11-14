@@ -9,7 +9,6 @@ namespace
 constexpr int pollIntervalMs = 10;
 constexpr float ratioTolerance = 0.001f;
 constexpr float dampingToleranceHz = 1.0f;
-constexpr double maxIrSeconds = 30.0;
 } // namespace
 
 bool IrLoader::Shape::differsFrom (const Shape& other) const noexcept
@@ -91,14 +90,6 @@ void IrLoader::loadEntry (const IrEntry& entry, double hostSampleRate)
     auto buffer = readIrEntry (entry, hostSampleRate, rate);
     if (buffer.getNumSamples() == 0)
         return;
-
-    const auto maxSamples = static_cast<int> (maxIrSeconds * rate);
-    if (buffer.getNumSamples() > maxSamples)
-    {
-        const auto fade = static_cast<int> (0.05 * rate);
-        buffer.setSize (buffer.getNumChannels(), maxSamples, true, true, true);
-        buffer.applyGainRamp (maxSamples - fade, fade, 1.0f, 0.0f);
-    }
 
     trimNoiseFloor (buffer, rate);
     normaliseEnergy (buffer);
