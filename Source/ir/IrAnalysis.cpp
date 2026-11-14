@@ -182,13 +182,12 @@ void trimNoiseFloor (juce::AudioBuffer<float>& ir, double sampleRate)
     ir.applyGainRamp (cut - fade, fade, 1.0f, 0.0f);
 }
 
-float estimateT60 (const std::vector<double>& fullEnergy, double sampleRate)
+float estimateT60 (std::vector<double> energy, double sampleRate)
 {
-    const auto cut = noiseFloorStart (fullEnergy, sampleRate);
-    const std::vector<double> energy (fullEnergy.begin(), fullEnergy.begin() + static_cast<std::ptrdiff_t> (cut));
+    energy.resize (noiseFloorStart (energy, sampleRate));
 
-    std::vector<double> edc (energy.size());
-    std::partial_sum (energy.rbegin(), energy.rend(), edc.rbegin());
+    auto& edc = energy;
+    std::partial_sum (edc.rbegin(), edc.rend(), edc.rbegin());
 
     if (edc.empty() || edc.front() <= 0.0)
         return 0.0f;
@@ -208,9 +207,11 @@ DecayProfile analyse (const juce::AudioBuffer<float>& ir, double sampleRate)
 
     const auto skip = static_cast<size_t> (profile.onsetSample + static_cast<int> (brightnessSkipSeconds * sampleRate));
     const auto decayStart = static_cast<std::ptrdiff_t> (profile.onsetSample + static_cast<int> (directSoundSkipSeconds * sampleRate));
-    const auto afterDirectSound = [decayStart] (const std::vector<double>& energy)
+    const auto afterDirectSound = [decayStart] (std::vector<double> energy)
     {
-        return decayStart < static_cast<std::ptrdiff_t> (energy.size()) ? std::vector<double> (energy.begin() + decayStart, energy.end()) : energy;
+        if (decayStart < static_cast<std::ptrdiff_t> (energy.size()))
+            energy.erase (energy.begin(), energy.begin() + decayStart);
+        return energy;
     };
 
     struct BandResult
@@ -223,9 +224,9 @@ DecayProfile analyse (const juce::AudioBuffer<float>& ir, double sampleRate)
     for (size_t band = 0; band < bands.size(); ++band)
         bands[band] = std::async (std::launch::async, [&, band]
         {
-            const auto energy = bandEnergy (ir, sampleRate, analysisBands[band]);
+            auto energy = bandEnergy (ir, sampleRate, analysisBands[band]);
             const auto tailEnergy = skip < energy.size() ? std::accumulate (energy.begin() + static_cast<std::ptrdiff_t> (skip), energy.end(), 0.0) : 0.0;
-            return BandResult { estimateT60 (afterDirectSound (energy), sampleRate), tailEnergy };
+            return BandResult { estimateT60 (afterDirectSound (std::move (energy)), sampleRate), tailEnergy };
         });
 
     const auto broadbandT60 = estimateT60 (afterDirectSound (broadbandEnergy (ir)), sampleRate);

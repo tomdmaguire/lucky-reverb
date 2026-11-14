@@ -30,7 +30,7 @@ size_t noiseFloorStart (const std::vector<double>& energy, double sampleRate);
 void trimNoiseFloor (juce::AudioBuffer<float>& ir, double sampleRate);
 
 /** Estimates T60 in seconds from a squared-signal energy envelope using Schroeder backward integration. */
-float estimateT60 (const std::vector<double>& energy, double sampleRate);
+float estimateT60 (std::vector<double> energy, double sampleRate);
 
 /** Measures per-octave T60, mid-band T60 and spectral brightness of an impulse response. */
 DecayProfile analyse (const juce::AudioBuffer<float>& ir, double sampleRate);
