@@ -19,7 +19,7 @@ Website: https://tomdmaguire.github.io/lucky-seven/
 - **A/B comparison**: two slots each remember the program and every control; click A or B in the top bar to switch.
 - **Resizable window** from 75% to 200%: drag the corner or pick a size from the **⋯** menu.
 - **True stereo**: separate left- and right-input responses, as captured from the hardware.
-- **Your own IRs**: add any number of folders of WAV, AIFF or FLAC impulse responses (**··· → IR folders → Add a folder…**). Each subfolder becomes a category, numbered folder names are tidied, left/right file pairs play in true stereo, and recordings with a hiss floor are measured and trimmed correctly. Works with Ableton's Convolution Reverb pack: add `~/Music/Ableton/Factory Packs/Convolution Reverb/IRs`.
+- **Your own IRs**: add any number of folders of WAV, AIFF or FLAC impulse responses (**··· → IR folders → Add a folder…**). Each subfolder becomes a category, numbered folder names are tidied, left/right file pairs play in true stereo, and recordings with a hiss floor are measured and trimmed correctly. Works with any WAV, AIFF or FLAC impulse-response library you're licensed to use.
 - **Light on CPU**: the long tail is computed on a background thread, so the audio thread uses about 1% of a core per instance with no bursts, even at a 64-sample buffer and with 30-second IRs. Instances also stop processing once the input has been silent for longer than the tail.
 
 ## Installing
@@ -44,6 +44,7 @@ The folder is created the first time the plugin opens. To add more folders, open
 
 The Samplicity IRs are free and offered as-is. They're downloaded from Samplicity rather than bundled, so please don't redistribute them with this plugin or any other product.
 
+Lucky Seven's only network access is this optional download from cdn.samplicity.com; nothing is sent about you.
 ## Building
 
 Requirements: macOS 13 or newer, Xcode (with the command line tools selected) and CMake 3.25 or newer, and [Lucky Labs](https://github.com/tomdmaguire/lucky-labs), the suite's shared code, checked out beside this folder (or pass `-DLUCKY_LABS_DIR=<path>`). Ninja is optional but faster. The build is universal (Apple Silicon and Intel).
@@ -55,7 +56,7 @@ cmake --build build
 
 JUCE is fetched automatically by CMake. The build copies the VST3 and AU into your plug-in folders. A standalone app is built alongside them for quick testing.
 
-Pushing a tag such as `v1.2.0` builds, tests and publishes the installer (`Lucky-Seven.pkg`) and a zip through GitHub Actions.
+To release, set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`), rename the changelog's `## Unreleased` section to `## vx.y.z`, then push a tag `vx.y.z`. GitHub Actions checks the three agree, builds, tests, validates the AU, ad-hoc signs and publishes `Lucky-Seven.pkg` and a zip, with that changelog section as the release notes. The release workflow can also be run by hand (Actions → Release → Run workflow) to build the packages without publishing.
 
 ### Tests and tools
 

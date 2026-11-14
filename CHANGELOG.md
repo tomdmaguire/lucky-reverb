@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0
 
 - Opening the Lucky Seven window no longer pauses while it looks for new IRs; new files show up a moment later.
 - Long or damaged audio files in an IR folder no longer crash your DAW: anything over 30 seconds is cut to 30 seconds, and files that can't be impulse responses are skipped. File names with very long numbers no longer crash it either.
