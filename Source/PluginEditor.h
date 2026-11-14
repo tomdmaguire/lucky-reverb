@@ -38,6 +38,7 @@ private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void timerCallback() override;
     void refreshItems();
+    void requestRefresh();
     void chooseFolder();
     void showMenu();
     void stepProgram (int delta);
@@ -72,6 +73,8 @@ private:
     float shownOriginalT60 = -1.0f;
     bool initialFocusGiven = false;
     bool shownMissing = false;
+    bool itemsDirty = false;
+    juce::uint32 lastRefreshMs = 0;
     juce::Colour accent { lucky::theme::accent };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckySevenView)

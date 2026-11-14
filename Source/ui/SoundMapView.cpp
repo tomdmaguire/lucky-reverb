@@ -1,5 +1,6 @@
 #include "SoundMapView.h"
 #include "Theme.h"
+#include <unordered_map>
 
 namespace lucky
 {
@@ -11,6 +12,7 @@ constexpr float glowRadius = 9.0f;
 constexpr float selectionRingRadius = 17.0f;
 constexpr float minimumSpacing = 11.0f;
 constexpr int relaxIterations = 60;
+constexpr float neighbourCellSize = 2.0f * minimumSpacing;
 constexpr float hitRadius = 10.0f;
 constexpr float legendRowHeight = 24.0f;
 constexpr float legendPadding = 6.0f;
@@ -235,12 +237,37 @@ void SoundMapView::layoutDots()
         dots.push_back ({ &item, target, target });
     }
 
+    const auto cellOf = [] (juce::Point<float> position)
+    {
+        return std::pair { static_cast<int> (std::floor (position.x / neighbourCellSize)), static_cast<int> (std::floor (position.y / neighbourCellSize)) };
+    };
+    const auto key = [] (int column, int row) { return (static_cast<juce::int64> (column) << 32) ^ static_cast<juce::uint32> (row); };
+
     const auto area = plotArea();
+    std::unordered_map<juce::int64, std::vector<size_t>> cells;
+    std::vector<std::pair<int, int>> startCells (dots.size());
+    std::vector<size_t> neighbours;
     for (int iteration = 0; iteration < relaxIterations; ++iteration)
     {
+        cells.clear();
+        for (size_t i = 0; i < dots.size(); ++i)
+        {
+            startCells[i] = cellOf (dots[i].position);
+            cells[key (startCells[i].first, startCells[i].second)].push_back (i);
+        }
+
         for (size_t a = 0; a < dots.size(); ++a)
         {
-            for (size_t b = a + 1; b < dots.size(); ++b)
+            neighbours.clear();
+            for (int column = startCells[a].first - 1; column <= startCells[a].first + 1; ++column)
+                for (int row = startCells[a].second - 1; row <= startCells[a].second + 1; ++row)
+                    if (const auto cell = cells.find (key (column, row)); cell != cells.end())
+                        for (const auto b : cell->second)
+                            if (b > a)
+                                neighbours.push_back (b);
+            std::sort (neighbours.begin(), neighbours.end());
+
+            for (const auto b : neighbours)
             {
                 auto delta = dots[b].position - dots[a].position;
                 auto distance = delta.getDistanceFromOrigin();

@@ -10,6 +10,7 @@ constexpr int tabWidth = 96;
 constexpr int pillWidth = 340;
 constexpr int iconWidth = 52;
 constexpr int knobSize = 84;
+constexpr juce::uint32 refreshIntervalMs = 250;
 
 juce::String formatHz (double hertz)
 {
@@ -305,11 +306,21 @@ void LuckySevenView::changeListenerCallback (juce::ChangeBroadcaster* source)
         return;
     }
 
-    refreshItems();
+    requestRefresh();
+}
+
+void LuckySevenView::requestRefresh()
+{
+    if (juce::Time::getMillisecondCounter() - lastRefreshMs >= refreshIntervalMs)
+        refreshItems();
+    else
+        itemsDirty = true;
 }
 
 void LuckySevenView::refreshItems()
 {
+    itemsDirty = false;
+    lastRefreshMs = juce::Time::getMillisecondCounter();
     auto& catalogue = audioProcessor.getCatalogue();
     items.clear();
     for (auto& entry : catalogue.getEntries())
@@ -381,6 +392,9 @@ void LuckySevenView::stepProgram (int delta)
 
 void LuckySevenView::timerCallback()
 {
+    if (itemsDirty && juce::Time::getMillisecondCounter() - lastRefreshMs >= refreshIntervalMs)
+        refreshItems();
+
     if (! initialFocusGiven && isShowing())
     {
         initialFocusGiven = true;
