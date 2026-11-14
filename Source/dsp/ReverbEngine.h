@@ -59,7 +59,8 @@ public:
     /** Tail samples that had to be silenced because the background thread fell behind (0 in normal operation). */
     juce::int64 getTailUnderflowCount() const noexcept { return tails[0].getUnderflowCount() + tails[1].getUnderflowCount(); }
 
-    /** Processes a mono or stereo buffer in place; skips all work once the input has been silent for longer than the tail. */
+    /** Processes a mono or stereo buffer in place; skips all work once the input has been silent for longer than the tail.
+        Non-finite input samples are treated as silence, and the reverb stays silent until an IR has loaded. */
     void process (juce::AudioBuffer<float>& buffer);
 
 private:

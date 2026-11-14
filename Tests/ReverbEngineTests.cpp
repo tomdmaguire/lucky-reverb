@@ -76,7 +76,44 @@ public:
 
             beginTest ("send mode removes the dry signal" + label);
             expectLessThan (dryError (rate, 0.0f, 0.0f, 0.0f), 1.0e-6f);
+
+            beginTest ("the reverb is silent until an IR has loaded" + label);
+            expectLessThan (dryError (rate, 0.0f, 1.0f, 0.0f), 1.0e-6f);
+
+            testNonFiniteInput (rate, label);
         }
+    }
+
+    void testNonFiniteInput (double rate, const juce::String& label)
+    {
+        beginTest ("a NaN or infinite input sample doesn't stick" + label);
+        lucky::ReverbEngine engine;
+        engine.setNonRealtime (true);
+        engine.prepare (rate, blockSize);
+        engine.setOutputGains (1.0f, 1.0f);
+        engine.setLowCut (200.0f);
+        engine.reset();
+        engine.loadIr (makeUnitImpulse (rate));
+        waitForIr (engine, 64);
+
+        juce::AudioBuffer<float> block (2, blockSize);
+        block.clear();
+        block.setSample (0, 10, std::numeric_limits<float>::quiet_NaN());
+        block.setSample (1, 20, std::numeric_limits<float>::infinity());
+        engine.process (block);
+
+        auto finite = true;
+        for (int b = 0; b < 8; ++b)
+        {
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < blockSize; ++i)
+                    block.setSample (ch, i, 0.1f);
+            engine.process (block);
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < blockSize; ++i)
+                    finite = finite && std::isfinite (block.getSample (ch, i));
+        }
+        expect (finite);
     }
 
 private:

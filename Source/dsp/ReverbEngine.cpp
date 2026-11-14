@@ -39,6 +39,13 @@ ReverbEngine::ReverbEngine (int headSize)
     : fromLeft (juce::dsp::Convolution::NonUniform { headSize }, queue),
       fromRight (juce::dsp::Convolution::NonUniform { headSize }, queue)
 {
+    for (auto* head : { &fromLeft, &fromRight })
+    {
+        juce::AudioBuffer<float> silence (2, 1);
+        silence.clear();
+        head->loadImpulseResponse (std::move (silence), 48000.0, juce::dsp::Convolution::Stereo::yes,
+                                   juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
+    }
 }
 
 ReverbEngine::~ReverbEngine()
@@ -218,6 +225,12 @@ bool ReverbEngine::isIdle (const juce::AudioBuffer<float>& buffer)
 
 void ReverbEngine::process (juce::AudioBuffer<float>& buffer)
 {
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+    {
+        auto* data = buffer.getWritePointer (ch);
+        std::replace_if (data, data + buffer.getNumSamples(), [] (float sample) { return ! std::isfinite (sample); }, 0.0f);
+    }
+
     if (isIdle (buffer))
         return;
 
