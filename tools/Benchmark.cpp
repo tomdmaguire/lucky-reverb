@@ -58,13 +58,94 @@ Result measure (const juce::AudioBuffer<float>& quad, int headSize, int blockSiz
 
     return { 100.0 * busySeconds / secondsToProcess, 100.0 * worstBlock / (blockSize / sampleRate), 100.0 * p999 / (blockSize / sampleRate) };
 }
+/** Decaying noise standing in for a long user IR (4 channels, about 6 dB lost every 2 s). */
+juce::AudioBuffer<float> syntheticIr (double seconds, double rate)
+{
+    juce::AudioBuffer<float> quad (4, static_cast<int> (seconds * rate));
+    juce::Random random (7);
+    for (int ch = 0; ch < 4; ++ch)
+        for (int i = 0; i < quad.getNumSamples(); ++i)
+            quad.setSample (ch, i, (random.nextFloat() - 0.5f) * std::exp (-0.35f * static_cast<float> (i / rate)));
+    lucky::normaliseEnergy (quad);
+    return quad;
+}
+
+/** Plays noise through the engine at the pace of a real audio device and counts tail samples the background thread
+    missed, then renders the same length offline (tail inline) to time the whole convolution. */
+int paced (const juce::AudioBuffer<float>& quad, int blockSize, double seconds)
+{
+    lucky::ReverbEngine engine;
+    engine.prepare (sampleRate, blockSize);
+    engine.setOutputGains (0.0f, 1.0f);
+    engine.loadIr (lucky::splitTrueStereo (quad, irSampleRate));
+    const auto expectedSize = static_cast<int> (quad.getNumSamples() * sampleRate / irSampleRate * 0.9);
+
+    juce::AudioBuffer<float> block (2, blockSize);
+    juce::Random random (1);
+    const auto fillNoise = [&]
+    {
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < blockSize; ++i)
+                block.setSample (ch, i, random.nextFloat() * 0.2f - 0.1f);
+    };
+
+    while (engine.getCurrentIrSize() < expectedSize)
+    {
+        fillNoise();
+        engine.process (block);
+        juce::Thread::sleep (1);
+    }
+
+    const auto startUnderflows = engine.getTailUnderflowCount();
+    const auto blockSeconds = blockSize / sampleRate;
+    const auto numBlocks = static_cast<int> (seconds / blockSeconds);
+    const auto start = juce::Time::getMillisecondCounterHiRes();
+    for (int b = 0; b < numBlocks; ++b)
+    {
+        fillNoise();
+        engine.process (block);
+        const auto due = start + (b + 1) * blockSeconds * 1000.0;
+        while (juce::Time::getMillisecondCounterHiRes() < due)
+            juce::Thread::sleep (juce::jmax (0, static_cast<int> (due - juce::Time::getMillisecondCounterHiRes()) - 1));
+    }
+    const auto underflows = engine.getTailUnderflowCount() - startUnderflows;
+
+    engine.setNonRealtime (true);
+    const auto offlineStart = juce::Time::getHighResolutionTicks();
+    for (int b = 0; b < numBlocks; ++b)
+    {
+        fillNoise();
+        engine.process (block);
+    }
+    const auto offlineSeconds = juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - offlineStart);
+
+    std::cout << "paced " << seconds << " s at " << sampleRate << " Hz, block " << blockSize << ": " << underflows
+              << " tail samples missed; offline (whole convolution on one thread) " << juce::String (100.0 * offlineSeconds / (numBlocks * blockSeconds), 1)
+              << " % of real time\n";
+    return 0;
+}
 } // namespace
 
 int main (int argc, char** argv)
 {
+    if (argc >= 3 && juce::String (argv[1]) == "--paced")
+    {
+        double rate = 0.0;
+        const juce::String source (argv[2]);
+        sampleRate = argc > 3 ? std::atof (argv[3]) : 48000.0;
+        const auto blockSize = argc > 4 ? std::atoi (argv[4]) : 64;
+        auto ir = source.startsWith ("synthetic:") ? syntheticIr (source.fromFirstOccurrenceOf (":", false, false).getDoubleValue(), sampleRate)
+                                                   : lucky::readIrFile (juce::File (source), rate);
+        irSampleRate = source.startsWith ("synthetic:") ? sampleRate : rate;
+        if (! source.startsWith ("synthetic:"))
+            lucky::normaliseEnergy (ir);
+        return paced (ir, blockSize, 10.0);
+    }
+
     if (argc < 2)
     {
-        std::cerr << "usage: LuckySevenBench <ir.wav> [decay ratio] [block size] [host sample rate]\n";
+        std::cerr << "usage: LuckySevenBench <ir.wav> [decay ratio] [block size] [host sample rate]\n"
+                     "       LuckySevenBench --paced <ir.wav | synthetic:seconds> [host sample rate] [block size]\n";
         return 1;
     }
 
