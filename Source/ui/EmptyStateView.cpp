@@ -11,6 +11,8 @@ constexpr int contentHeight = 290;
 constexpr int buttonHeight = 30;
 constexpr int primaryWidth = 300;
 constexpr int cancelWidth = 80;
+constexpr int retryWidth = 110;
+constexpr int downloadsPageWidth = 260;
 } // namespace
 
 EmptyStateView::EmptyStateView (Actions actions)
@@ -20,11 +22,13 @@ EmptyStateView::EmptyStateView (Actions actions)
     openButton.onClick = actions.openFolder;
     chooseButton.onClick = actions.chooseFolder;
     rescanButton.onClick = actions.rescan;
+    downloadsPageButton.onClick = [] { IrDownloader::samplicityDownloadsPage.launchInDefaultBrowser(); };
 
     downloadButton.setTooltip ("Downloads Samplicity's free Bricasti M7 archive and unpacks it into the IR folder");
     rescanButton.setTooltip ("Look for IRs again after adding files");
+    downloadsPageButton.setTooltip ("Download the Bricasti M7 archive from Samplicity, then unzip it into the IR folder");
 
-    for (auto* button : { &downloadButton, &cancelButton, &openButton, &chooseButton, &rescanButton })
+    for (auto* button : { &downloadButton, &cancelButton, &openButton, &chooseButton, &rescanButton, &downloadsPageButton })
     {
         button->getProperties().set ("outline", true);
         addAndMakeVisible (*button);
@@ -37,6 +41,11 @@ void EmptyStateView::setFolder (const juce::File& newFolder)
 {
     folder = newFolder;
     repaint();
+}
+
+bool EmptyStateView::failed() const
+{
+    return downloadStatus.stage == IrDownloader::Stage::failed;
 }
 
 bool EmptyStateView::downloading() const
@@ -52,6 +61,7 @@ void EmptyStateView::setDownloadStatus (const IrDownloader::Status& status)
                                       : "DOWNLOAD BRICASTI IRS (" + juce::String (IrDownloader::bricastiArchiveMegabytes) + " MB)");
     downloadButton.setVisible (! downloading());
     cancelButton.setVisible (downloading());
+    downloadsPageButton.setVisible (failed());
     resized();
     repaint();
 }
@@ -111,7 +121,16 @@ void EmptyStateView::paint (juce::Graphics& g)
 void EmptyStateView::resized()
 {
     const auto primary = primaryArea();
-    downloadButton.setBounds (primary.withSizeKeepingCentre (primaryWidth, buttonHeight));
+    if (failed())
+    {
+        auto pair = primary.withSizeKeepingCentre (retryWidth + 10 + downloadsPageWidth, buttonHeight);
+        downloadButton.setBounds (pair.removeFromLeft (retryWidth));
+        downloadsPageButton.setBounds (pair.removeFromRight (downloadsPageWidth));
+    }
+    else
+    {
+        downloadButton.setBounds (primary.withSizeKeepingCentre (primaryWidth, buttonHeight));
+    }
     cancelButton.setBounds (primary.withLeft (primary.getRight() - cancelWidth));
 
     auto row = primary.translated (0, buttonHeight + 34);

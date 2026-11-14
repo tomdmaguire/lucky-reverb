@@ -126,10 +126,19 @@ int checkKeys()
     return 0;
 }
 
-/** Renders the editor to a PNG. Modes: "list", "search:<text>" (list view), "mapsearch:<text>", "active" (plays test hits first), "timing", or a scale such as "150%".
-    Set LUCKY_SEVEN_SNAPSHOT_IR to a program id to choose the program shown. */
+/** Renders the editor to a PNG. Modes: "list", "search:<text>" (list view), "mapsearch:<text>", "active" (plays test hits first), "timing",
+    "download-failed" (an empty IR folder after a failed download), or a scale such as "150%".
+    Set LUCKY_SEVEN_SNAPSHOT_IR to a program id to choose the program shown (an unknown id shows the missing-IR state). */
 int snapshot (const juce::String& path, const juce::String& mode)
 {
+    const auto emptyRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lucky-seven-snapshot-empty");
+    if (mode == "download-failed")
+    {
+        emptyRoot.deleteRecursively();
+        emptyRoot.createDirectory();
+        setenv ("LUCKY_SEVEN_IR_ROOT_OVERRIDE", emptyRoot.getFullPathName().toRawUTF8(), 1);
+    }
+
     std::unique_ptr<juce::AudioProcessor> processor (createPluginFilter());
     processor->prepareToPlay (48000.0, 512);
 
@@ -138,6 +147,12 @@ int snapshot (const juce::String& path, const juce::String& mode)
 
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditorAndMakeActive());
     pumpMessages (juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_SNAPSHOT_WAIT", "1.5").getDoubleValue());
+
+    if (mode == "download-failed")
+    {
+        dynamic_cast<LuckySevenProcessor&> (*processor).getCatalogue().getDownloader().start (juce::URL (emptyRoot.getChildFile ("missing.zip")), emptyRoot);
+        pumpMessages (1.0);
+    }
 
     if (mode.startsWith ("search:") || mode.startsWith ("mapsearch:"))
     {
@@ -214,7 +229,7 @@ int main (int argc, char** argv)
 {
     if (argc < 2)
     {
-        std::cerr << "usage: LuckySevenSnapshot <out.png> [list|active|timing|search:<text>|mapsearch:<text>|hover:<id>|150%]\n"
+        std::cerr << "usage: LuckySevenSnapshot <out.png> [list|active|timing|download-failed|search:<text>|mapsearch:<text>|hover:<id>|150%]\n"
                      "       LuckySevenSnapshot --check-state | --check-keys\n";
         return 1;
     }
