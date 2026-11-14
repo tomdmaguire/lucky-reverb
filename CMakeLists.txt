@@ -20,6 +20,8 @@ FetchContent_MakeAvailable(JUCE)
 set(LUCKY_LABS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../lucky-labs" CACHE PATH "Lucky Labs shared code")
 include("${LUCKY_LABS_DIR}/cmake/LuckyLabs.cmake")
 
+option(LUCKY_SEVEN_INSTALL_AFTER_BUILD "Copy the plug-ins into ~/Library/Audio/Plug-Ins after building" ON)
+
 juce_add_plugin(LuckySeven
     COMPANY_NAME "Lucky Labs"
     BUNDLE_ID com.luckylabs.luckyseven
@@ -33,7 +35,7 @@ juce_add_plugin(LuckySeven
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     VST3_CATEGORIES Fx Reverb
-    COPY_PLUGIN_AFTER_BUILD TRUE
+    COPY_PLUGIN_AFTER_BUILD ${LUCKY_SEVEN_INSTALL_AFTER_BUILD}
 )
 
 set(LUCKY_SEVEN_CORE_SOURCES
