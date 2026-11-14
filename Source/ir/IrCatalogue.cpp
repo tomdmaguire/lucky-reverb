@@ -8,7 +8,6 @@ namespace
 const juce::String legacyRootKey { "irRoot" };
 const juce::String extraRootsKey { "irRoots" };
 const juce::String favouritesKey { "favourites" };
-const juce::String uiScaleKey { "uiScale" };
 
 juce::File cacheFile()
 {
@@ -51,24 +50,16 @@ std::optional<DecayProfile> profileFromVar (const juce::var& value)
 
 IrCatalogue::IrCatalogue() : juce::Thread ("Lucky Seven IR analysis")
 {
-    juce::PropertiesFile::Options options;
-    options.applicationName = "Lucky Seven";
-    options.filenameSuffix = ".settings";
-    options.folderName = "Lucky Seven";
-    options.osxLibrarySubFolder = "Application Support";
-    options.millisecondsBeforeSaving = 1000;
-    settings.setStorageParameters (options);
-
-    for (const auto& id : juce::StringArray::fromLines (settings.getUserSettings()->getValue (favouritesKey)))
+    for (const auto& id : juce::StringArray::fromLines (settings->getString (favouritesKey)))
         if (id.isNotEmpty())
             favourites.insert (id);
 
-    if (const auto legacy = settings.getUserSettings()->getValue (legacyRootKey); legacy.isNotEmpty())
+    if (const auto legacy = settings->getString (legacyRootKey); legacy.isNotEmpty())
     {
         if (juce::File (legacy) != defaultRoot())
             storeExtraRoots ({ juce::File (legacy) });
-        settings.getUserSettings()->removeValue (legacyRootKey);
-        settings.saveIfNeeded();
+        settings->remove (legacyRootKey);
+        settings->saveNow();
     }
 
     loadCache();
@@ -103,9 +94,8 @@ juce::Array<juce::File> IrCatalogue::getExtraRoots() const
     if (const auto extra = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_EXTRA_IR_ROOT", {}); extra.isNotEmpty())
         return { juce::File (extra) };
 
-    const juce::ScopedLock scope (lock);
     juce::Array<juce::File> folders;
-    for (const auto& path : juce::StringArray::fromLines (settings.getUserSettings()->getValue (extraRootsKey)))
+    for (const auto& path : juce::StringArray::fromLines (settings->getString (extraRootsKey)))
         if (path.isNotEmpty())
             folders.addIfNotAlreadyThere (juce::File (path));
     return folders;
@@ -124,9 +114,8 @@ void IrCatalogue::storeExtraRoots (const juce::Array<juce::File>& folders)
     for (const auto& folder : folders)
         paths.add (folder.getFullPathName());
 
-    const juce::ScopedLock scope (lock);
-    settings.getUserSettings()->setValue (extraRootsKey, paths.joinIntoString ("\n"));
-    settings.saveIfNeeded();
+    settings->setString (extraRootsKey, paths.joinIntoString ("\n"));
+    settings->saveNow();
 }
 
 void IrCatalogue::addRoot (const juce::File& folder)
@@ -159,19 +148,6 @@ void IrCatalogue::changeListenerCallback (juce::ChangeBroadcaster*)
         rescan();
 }
 
-float IrCatalogue::getUiScale() const
-{
-    const juce::ScopedLock scope (lock);
-    return static_cast<float> (settings.getUserSettings()->getDoubleValue (uiScaleKey, 1.0));
-}
-
-void IrCatalogue::setUiScale (float scale)
-{
-    const juce::ScopedLock scope (lock);
-    if (! juce::approximatelyEqual (static_cast<float> (settings.getUserSettings()->getDoubleValue (uiScaleKey, 1.0)), scale))
-        settings.getUserSettings()->setValue (uiScaleKey, scale);
-}
-
 bool IrCatalogue::isFavourite (const juce::String& id) const
 {
     const juce::ScopedLock scope (lock);
@@ -189,8 +165,8 @@ void IrCatalogue::toggleFavourite (const juce::String& id)
         for (const auto& favourite : favourites)
             lines.add (favourite);
 
-        settings.getUserSettings()->setValue (favouritesKey, lines.joinIntoString ("\n"));
-        settings.saveIfNeeded();
+        settings->setString (favouritesKey, lines.joinIntoString ("\n"));
+        settings->saveNow();
     }
     sendChangeMessage();
 }

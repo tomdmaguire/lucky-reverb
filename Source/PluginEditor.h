@@ -3,7 +3,7 @@
 #include "PluginProcessor.h"
 #include "ui/BrowserPanel.h"
 #include "ui/HeartButton.h"
-#include "ui/LookAndFeel.h"
+#include "ui/KnobLookAndFeel.h"
 #include "ui/Theme.h"
 
 /** The whole plugin interface, laid out at a fixed 900 x 600; LuckySevenEditor scales it to the window size. */
@@ -18,11 +18,8 @@ public:
     explicit LuckySevenView (LuckySevenProcessor&);
     ~LuckySevenView() override;
 
-    /** Called when the user picks a window size from the menu; 1.0 is 900 x 600. */
-    std::function<void (float scale)> onScaleRequested;
-
-    /** Current window scale, used to tick the matching menu item. */
-    std::function<float()> getScale;
+    /** Adds the Window size submenu to the ••• menu; set by the editor. */
+    std::function<void (juce::PopupMenu&)> addWindowSizeMenu;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -51,10 +48,10 @@ private:
     void setupKnob (Knob& knob, const juce::String& parameterId, const juce::String& name);
     void setupRangeLabels (Knob& knob, const juce::String& minText, const juce::String& maxText);
     const lucky::BrowserItem* selectedItem() const;
-    static void paintSegmentSeven (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour);
 
     LuckySevenProcessor& audioProcessor;
     juce::SharedResourcePointer<lucky::LuckyLookAndFeel> lookAndFeel;
+    lucky::KnobLookAndFeel knobLook;
     juce::TooltipWindow tooltips { this, 400 };
     lucky::BrowserPanel browser;
     juce::TextButton mapTab { "MAP" }, listTab { "LIST" };
@@ -78,19 +75,13 @@ private:
 };
 
 /** Resizable host window: keeps a 3:2 aspect ratio and scales LuckySevenView to fit, remembering the size globally. */
-class LuckySevenEditor final : public juce::AudioProcessorEditor
+class LuckySevenEditor final : public lucky::ScaledEditor
 {
 public:
     explicit LuckySevenEditor (LuckySevenProcessor&);
 
-    void resized() override;
-
 private:
-    float currentScale() const;
-
-    LuckySevenProcessor& audioProcessor;
     LuckySevenView view;
-    bool sizeRestored = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckySevenEditor)
 };

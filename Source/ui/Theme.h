@@ -1,20 +1,10 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include <lucky_ui/lucky_ui.h>
 
+/** Lucky Seven's additions to the shared Lucky palette: category colours, the favourites heart and duration text. */
 namespace lucky::theme
 {
-
-inline const juce::Colour background { 0xff1b1c20 };
-inline const juce::Colour topBar { 0xff26272c };
-inline const juce::Colour strip { 0xff222328 };
-inline const juce::Colour panel { 0xff1b1c20 };
-inline const juce::Colour panelRaised { 0xff2e3036 };
-inline const juce::Colour outline { 0xff34363d };
-inline const juce::Colour grid { 0xff26282e };
-inline const juce::Colour text { 0xffe6e6e8 };
-inline const juce::Colour textDim { 0xff83858e };
-inline const juce::Colour accent { 0xffd6b785 };
 
 /** Pseudo-category index used for the favourites filter and list entry. */
 inline constexpr int favouritesCategory = 0;
@@ -31,10 +21,7 @@ inline juce::Colour categoryColour (int categoryIndex)
         return juce::Colour::fromHSV (hue, 0.38f, 0.84f, 1.0f);
     }
 
-    static const juce::Colour colours[] {
-        juce::Colour (0xffd6b785), juce::Colour (0xffd685be), juce::Colour (0xff85d68f),
-        juce::Colour (0xff85d6d6), juce::Colour (0xff85aad6), juce::Colour (0xffa785d6),
-    };
+    static const juce::Colour colours[] { gold, pink, green, teal, blue, purple };
     return colours[static_cast<size_t> (juce::jlimit (1, 6, categoryIndex) - 1)];
 }
 
@@ -48,12 +35,6 @@ inline juce::Path heartPath (juce::Rectangle<float> r)
     path.cubicTo (x + w * 0.9f, y - h * 0.1f, x + w * 1.1f, y + h * 0.5f, x + w * 0.5f, y + h * 0.95f);
     path.closeSubPath();
     return path;
-}
-
-/** Small uppercase label font used across the UI. */
-inline juce::FontOptions labelFont (float height = 11.0f)
-{
-    return juce::FontOptions (height).withStyle ("Medium").withKerningFactor (0.08f);
 }
 
 /** Formats a duration in seconds as e.g. "2.4 s" or "850 ms". */

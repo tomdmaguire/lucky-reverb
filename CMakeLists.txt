@@ -17,6 +17,9 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(JUCE)
 
+set(LUCKY_LABS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../lucky-labs" CACHE PATH "Lucky Labs shared code")
+include("${LUCKY_LABS_DIR}/cmake/LuckyLabs.cmake")
+
 juce_add_plugin(LuckySeven
     COMPANY_NAME "Lucky Labs"
     BUNDLE_ID com.luckylabs.luckyseven
@@ -33,18 +36,9 @@ juce_add_plugin(LuckySeven
     COPY_PLUGIN_AFTER_BUILD TRUE
 )
 
-juce_add_binary_data(LuckySevenFonts
-    NAMESPACE LuckySevenFonts
-    SOURCES
-        Resources/Fonts/Barlow-Regular.ttf
-        Resources/Fonts/Barlow-Medium.ttf
-        Resources/Fonts/Barlow-SemiBold.ttf
-)
-
 set(LUCKY_SEVEN_CORE_SOURCES
     Source/ir/IrAnalysis.cpp
     Source/ir/IrLibrary.cpp
-    Source/ir/IrCatalogue.cpp
     Source/ir/IrDownloader.cpp
     Source/dsp/DecayShaper.cpp
     Source/dsp/ReverbEngine.cpp
@@ -55,7 +49,8 @@ set(LUCKY_SEVEN_CORE_SOURCES
 target_sources(LuckySeven PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
-    Source/ui/LookAndFeel.cpp
+    Source/ir/IrCatalogue.cpp
+    Source/ui/KnobLookAndFeel.cpp
     Source/ui/ListBrowserView.cpp
     Source/ui/SoundMapView.cpp
     Source/ui/BrowserPanel.cpp
@@ -73,7 +68,8 @@ target_compile_definitions(LuckySeven PUBLIC
 
 target_link_libraries(LuckySeven
     PRIVATE
-        LuckySevenFonts
+        lucky_ui
+        LuckyLabsFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

@@ -3,9 +3,6 @@
 
 namespace
 {
-constexpr float minScale = 0.75f;
-constexpr float maxScale = 2.0f;
-constexpr std::array<float, 4> scalePresets { 1.0f, 1.25f, 1.5f, 1.75f };
 constexpr int topBarHeight = 48;
 constexpr int stripHeight = 156;
 constexpr int logoWidth = 196;
@@ -17,18 +14,6 @@ constexpr int knobSize = 84;
 juce::String formatHz (double hertz)
 {
     return hertz >= 1000.0 ? juce::String (hertz / 1000.0, hertz >= 10000.0 ? 1 : 2) + " kHz" : juce::String (juce::roundToInt (hertz)) + " Hz";
-}
-
-std::unique_ptr<juce::Drawable> makeMenuIcon (juce::Colour colour)
-{
-    juce::Path path;
-    for (const auto x : { 4.0f, 11.0f, 18.0f })
-        path.addEllipse (x - 1.6f, 9.4f, 3.2f, 3.2f);
-
-    auto drawable = std::make_unique<juce::DrawablePath>();
-    drawable->setPath (path);
-    drawable->setFill (colour);
-    return drawable;
 }
 
 /** Stores where on the knob the reverb's current IR sits, so the knob can show the part still being rebuilt in grey. */
@@ -88,8 +73,8 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
 
     previousButton.onClick = [this] { stepProgram (-1); };
     nextButton.onClick = [this] { stepProgram (1); };
-    previousButton.getProperties().set ("round", true);
-    nextButton.getProperties().set ("round", true);
+    previousButton.setLookAndFeel (&knobLook);
+    nextButton.setLookAndFeel (&knobLook);
     previousButton.setTooltip ("Previous program");
     nextButton.setTooltip ("Next program");
     addAndMakeVisible (previousButton);
@@ -126,10 +111,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
     favouriteButton.onClick = [this] { audioProcessor.getCatalogue().toggleFavourite (shownSelection); };
     addAndMakeVisible (favouriteButton);
 
-    const auto idleIcon = makeMenuIcon (lucky::theme::textDim);
-    const auto hoverIcon = makeMenuIcon (lucky::theme::text);
-    menuButton.setImages (idleIcon.get(), hoverIcon.get());
-    menuButton.setEdgeIndent (16);
+    lucky::setUpMenuButton (menuButton, 16);
     menuButton.onClick = [this] { showMenu(); };
     menuButton.setTooltip ("IR folder options");
     addAndMakeVisible (menuButton);
@@ -199,6 +181,10 @@ LuckySevenView::~LuckySevenView()
 {
     audioProcessor.getCatalogue().getDownloader().removeChangeListener (this);
     audioProcessor.getCatalogue().removeChangeListener (this);
+    for (auto* knob : { &predelay, &decay, &lowCut, &damping, &width, &mix })
+        knob->slider.setLookAndFeel (nullptr);
+    previousButton.setLookAndFeel (nullptr);
+    nextButton.setLookAndFeel (nullptr);
     setLookAndFeel (nullptr);
 }
 
@@ -216,6 +202,7 @@ void LuckySevenView::setupKnob (Knob& knob, const juce::String& parameterId, con
     knob.attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         audioProcessor.getParameters(), parameterId, knob.slider);
     setupLabel (knob.label, name);
+    knob.slider.setLookAndFeel (&knobLook);
     addAndMakeVisible (knob.slider);
 }
 
@@ -426,19 +413,14 @@ void LuckySevenView::showMenu()
         folders.addSubMenu (extra.getFullPathName() + (extra.isDirectory() ? juce::String() : " (missing)"), actions);
     }
 
-    juce::PopupMenu sizes;
-    const auto scale = getScale != nullptr ? getScale() : 1.0f;
-    for (const auto preset : scalePresets)
-        sizes.addItem (juce::String (juce::roundToInt (preset * 100.0f)) + "%", true, std::abs (scale - preset) < 0.01f,
-                       [this, preset] { if (onScaleRequested != nullptr) onScaleRequested (preset); });
-
     juce::PopupMenu menu;
     menu.addSectionHeader (juce::String ("Lucky Seven v") + JucePlugin_VersionString);
     menu.addSubMenu ("IR folders", folders);
     menu.addItem ("Download Bricasti IRs (" + juce::String (lucky::IrDownloader::bricastiArchiveMegabytes) + " MB)",
                   ! catalogue.getDownloader().isBusy(), false, [&catalogue] { catalogue.downloadBricastiIrs(); });
     menu.addSeparator();
-    menu.addSubMenu ("Window size", sizes);
+    if (addWindowSizeMenu != nullptr)
+        addWindowSizeMenu (menu);
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuButton));
 }
@@ -459,28 +441,6 @@ void LuckySevenView::chooseFolder()
                           });
 }
 
-void LuckySevenView::paintSegmentSeven (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Colour colour)
-{
-    const auto scale = bounds.getWidth() / 64.0f;
-    const auto point = [&] (float x, float y) { return bounds.getTopLeft() + juce::Point<float> (x, y) * scale; };
-    const juce::PathStrokeType stroke (5.5f * scale, juce::PathStrokeType::mitered, juce::PathStrokeType::rounded);
-
-    struct Segment { float x1, y1, x2, y2; bool lit; };
-    static constexpr Segment segments[] {
-        { 22, 14, 42, 14, true }, { 45, 17, 45, 30, true }, { 45, 35, 45, 48, true },
-        { 19, 17, 19, 30, false }, { 22, 32.5f, 42, 32.5f, false }, { 19, 35, 19, 48, false }, { 22, 51, 42, 51, false },
-    };
-
-    for (const auto& segment : segments)
-    {
-        juce::Path path;
-        path.startNewSubPath (point (segment.x1, segment.y1));
-        path.lineTo (point (segment.x2, segment.y2));
-        g.setColour (segment.lit ? colour : colour.withAlpha (0.12f));
-        g.strokePath (path, stroke);
-    }
-}
-
 void LuckySevenView::paint (juce::Graphics& g)
 {
     using namespace lucky;
@@ -491,7 +451,7 @@ void LuckySevenView::paint (juce::Graphics& g)
     g.fillRect (topBar);
 
     auto logo = topBar.removeFromLeft (logoWidth).reduced (16, 0).toFloat();
-    paintSegmentSeven (g, logo.removeFromLeft (26.0f).withSizeKeepingCentre (26.0f, 26.0f), accent);
+    segment::paint (g, logo.removeFromLeft (26.0f).withSizeKeepingCentre (26.0f, 26.0f), segment::top | segment::topRight | segment::bottomRight, accent);
     g.setColour (theme::text);
     g.setFont (theme::labelFont (15.0f).withStyle ("Bold"));
     g.drawText ("LUCKY SEVEN", logo.withTrimmedLeft (10.0f), juce::Justification::centredLeft);
@@ -575,37 +535,8 @@ void LuckySevenView::resized()
 }
 
 LuckySevenEditor::LuckySevenEditor (LuckySevenProcessor& p)
-    : AudioProcessorEditor (&p), audioProcessor (p), view (p)
+    : ScaledEditor (p, LuckySevenView::baseWidth, LuckySevenView::baseHeight), view (p)
 {
-    const auto savedScale = juce::jlimit (minScale, maxScale, audioProcessor.getCatalogue().getUiScale());
-
-    view.getScale = [this] { return currentScale(); };
-    view.onScaleRequested = [this] (float scale)
-    {
-        setSize (juce::roundToInt (LuckySevenView::baseWidth * scale), juce::roundToInt (LuckySevenView::baseHeight * scale));
-    };
-    addAndMakeVisible (view);
-
-    setResizable (true, true);
-    setResizeLimits (juce::roundToInt (LuckySevenView::baseWidth * minScale), juce::roundToInt (LuckySevenView::baseHeight * minScale),
-                     juce::roundToInt (LuckySevenView::baseWidth * maxScale), juce::roundToInt (LuckySevenView::baseHeight * maxScale));
-    getConstrainer()->setFixedAspectRatio (static_cast<double> (LuckySevenView::baseWidth) / LuckySevenView::baseHeight);
-
-    setSize (juce::roundToInt (LuckySevenView::baseWidth * savedScale), juce::roundToInt (LuckySevenView::baseHeight * savedScale));
-    sizeRestored = true;
-}
-
-float LuckySevenEditor::currentScale() const
-{
-    return static_cast<float> (getWidth()) / static_cast<float> (LuckySevenView::baseWidth);
-}
-
-void LuckySevenEditor::resized()
-{
-    const auto scale = currentScale();
-    view.setBounds (0, 0, LuckySevenView::baseWidth, LuckySevenView::baseHeight);
-    view.setTransform (juce::AffineTransform::scale (scale));
-
-    if (sizeRestored)
-        audioProcessor.getCatalogue().setUiScale (scale);
+    view.addWindowSizeMenu = [this] (juce::PopupMenu& menu) { ScaledEditor::addWindowSizeMenu (menu); };
+    setView (view);
 }

@@ -3,7 +3,7 @@
 #include "IrAnalysis.h"
 #include "IrDownloader.h"
 #include "IrLibrary.h"
-#include <juce_data_structures/juce_data_structures.h>
+#include <lucky_ui/lucky_ui.h>
 #include <set>
 
 namespace lucky
@@ -55,12 +55,6 @@ public:
     /** Adds or removes a program from favourites and notifies listeners. */
     void toggleFavourite (const juce::String& id);
 
-    /** Window scale shared by every instance (1.0 = 900 x 600). */
-    float getUiScale() const;
-
-    /** Remembers the window scale; written to disk shortly after the last change. */
-    void setUiScale (float scale);
-
     /** Shared downloader for the Bricasti archive; the catalogue rescans when it finishes. */
     IrDownloader& getDownloader() noexcept { return downloader; }
 
@@ -80,7 +74,7 @@ private:
     static juce::String cacheKey (const IrEntry& entry);
     void storeExtraRoots (const juce::Array<juce::File>& folders);
 
-    mutable juce::ApplicationProperties settings;
+    juce::SharedResourcePointer<lucky::Settings> settings;
     mutable juce::CriticalSection lock;
     std::vector<IrEntry> entries;
     std::map<juce::String, DecayProfile> profiles;

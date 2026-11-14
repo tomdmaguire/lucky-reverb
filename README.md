@@ -46,7 +46,7 @@ The Samplicity IRs are free and offered as-is. They're downloaded from Samplicit
 
 ## Building
 
-Requirements: macOS 13 or newer, Xcode (with the command line tools selected) and CMake 3.25 or newer. Ninja is optional but faster. The build is universal (Apple Silicon and Intel).
+Requirements: macOS 13 or newer, Xcode (with the command line tools selected) and CMake 3.25 or newer, and [Lucky Labs](https://github.com/tomdmaguire/lucky-labs), the suite's shared code, checked out beside this folder (or pass `-DLUCKY_LABS_DIR=<path>`). Ninja is optional but faster. The build is universal (Apple Silicon and Intel).
 
 ```sh
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -75,6 +75,6 @@ build/LuckySevenSnapshot --check-keys                         # keyboard navigat
 
 ## Licence
 
-Copyright (C) 2026 Tom Maguire. Lucky Seven is free software under the [GNU Affero General Public License v3.0](LICENSE), with no warranty. It is built with [JUCE](https://juce.com), used here under the AGPLv3; the licences of the third-party code it includes are in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). The interface is set in Barlow (SIL Open Font License).
+Copyright (C) 2026 Tom Maguire. Lucky Seven is free software under the [GNU Affero General Public License v3.0](LICENSE), with no warranty. It is built with [JUCE](https://juce.com), used here under the AGPLv3; the licences of the third-party code it includes are in Lucky Labs' [`THIRD-PARTY-NOTICES.txt`](https://github.com/tomdmaguire/lucky-labs/blob/main/Resources/THIRD-PARTY-NOTICES.txt), which ships with every release. The interface is set in Barlow (SIL Open Font License, in [Lucky Labs](https://github.com/tomdmaguire/lucky-labs/blob/main/Resources/Fonts/OFL.txt)).
 
 Lucky Seven is an independent project and is not affiliated with or endorsed by Bricasti Design or Samplicity. No impulse responses are included with it. Bricasti and M7 are trademarks of Bricasti Design; they're used here only to say which captures Lucky Seven works with. VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units is a trademark of Apple Inc. Ableton is a trademark of Ableton AG. Other product names are trademarks of their owners.
