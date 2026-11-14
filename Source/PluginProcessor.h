@@ -5,7 +5,8 @@
 #include "ir/IrCatalogue.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
-class LuckySevenProcessor final : public juce::AudioProcessor
+class LuckySevenProcessor final : public juce::AudioProcessor,
+                                  private juce::ChangeListener
 {
 public:
     static inline const juce::String predelayId { "predelay" };
@@ -70,6 +71,10 @@ public:
     /** Catalogue id of the selected program. */
     juce::String getSelectedIrId() const;
 
+    /** True when the selected program isn't in the library or couldn't be read; the reverb is silent meanwhile and
+        loads it as soon as it turns up in a rescan. */
+    bool isSelectedIrMissing() const noexcept { return selectedMissing.load() || loader->hasFailed(); }
+
     /** Untouched mid-band T60 of the loaded program in seconds. */
     float getOriginalT60() const noexcept { return loader->getOriginalT60(); }
 
@@ -88,6 +93,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     void requestSelectedFile();
+    void changeListenerCallback (juce::ChangeBroadcaster*) override;
     juce::ValueTree captureSlot (int slot) const;
     void applySlot (const juce::ValueTree& snapshot);
     juce::ValueTree findSlot (int slot) const;
@@ -96,6 +102,7 @@ private:
     juce::SharedResourcePointer<lucky::IrCatalogue> catalogue;
     lucky::ReverbEngine engine;
     std::unique_ptr<lucky::IrLoader> loader;
+    std::atomic<bool> selectedMissing { false };
     std::atomic<float>* predelayMs = nullptr;
     std::atomic<float>* mixPercent = nullptr;
     std::atomic<float>* blendDb = nullptr;

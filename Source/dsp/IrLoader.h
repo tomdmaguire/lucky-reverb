@@ -22,6 +22,12 @@ public:
     /** Requests a program at the file closest to the host rate; safe to call from any non-audio thread. */
     void requestEntry (const IrEntry& entry, double hostSampleRate);
 
+    /** Silences the reverb, e.g. when the selected program isn't in the library. */
+    void requestSilence();
+
+    /** True if the last program requested couldn't be read, in which case the reverb is silent. */
+    bool hasFailed() const noexcept { return failed.load(); }
+
     /** Forces a rebuild, e.g. after the host sample rate changes. */
     void invalidate();
 
@@ -48,6 +54,7 @@ private:
     void run() override;
     void loadEntry (const IrEntry& entry, double hostSampleRate);
     void install (Shape shape);
+    void silence();
 
     ReverbEngine& engine;
     std::atomic<float>& decayPercent;
@@ -55,6 +62,8 @@ private:
     juce::CriticalSection requestLock;
     std::optional<IrEntry> pendingEntry;
     double pendingRate = 48000.0;
+    bool pendingSilence = false;
+    std::atomic<bool> failed { false };
     std::atomic<bool> forceRebuild { false };
     std::atomic<float> originalT60 { 0.0f };
     std::atomic<float> installedDecayRatio { -1.0f }, installedDampingHz { -1.0f };

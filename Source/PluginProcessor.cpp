@@ -37,10 +37,12 @@ LuckySevenProcessor::LuckySevenProcessor()
     loader = std::make_unique<lucky::IrLoader> (engine, *parameters.getRawParameterValue (decayId),
                                                 *parameters.getRawParameterValue (dampingId));
     selectIr (defaultIrId);
+    catalogue->addChangeListener (this);
 }
 
 LuckySevenProcessor::~LuckySevenProcessor()
 {
+    catalogue->removeChangeListener (this);
     loader.reset();
 }
 
@@ -238,8 +240,18 @@ juce::String LuckySevenProcessor::getSelectedIrId() const
 
 void LuckySevenProcessor::requestSelectedFile()
 {
-    if (const auto entry = catalogue->findEntry (getSelectedIrId()))
+    const auto entry = catalogue->findEntry (getSelectedIrId());
+    selectedMissing = ! entry.has_value();
+    if (entry)
         loader->requestEntry (*entry, hostSampleRate);
+    else
+        loader->requestSilence();
+}
+
+void LuckySevenProcessor::changeListenerCallback (juce::ChangeBroadcaster*)
+{
+    if (selectedMissing)
+        requestSelectedFile();
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

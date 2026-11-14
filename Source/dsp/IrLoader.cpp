@@ -32,6 +32,15 @@ void IrLoader::requestEntry (const IrEntry& entry, double hostSampleRate)
     const juce::ScopedLock scope (requestLock);
     pendingEntry = entry;
     pendingRate = hostSampleRate;
+    pendingSilence = false;
+    notify();
+}
+
+void IrLoader::requestSilence()
+{
+    const juce::ScopedLock scope (requestLock);
+    pendingEntry.reset();
+    pendingSilence = true;
     notify();
 }
 
@@ -57,10 +66,19 @@ void IrLoader::run()
 
         std::optional<IrEntry> entryToLoad;
         double rateToLoad = 48000.0;
+        auto silenceNow = false;
         {
             const juce::ScopedLock scope (requestLock);
             entryToLoad = std::exchange (pendingEntry, std::nullopt);
             rateToLoad = pendingRate;
+            silenceNow = std::exchange (pendingSilence, false);
+        }
+
+        if (silenceNow)
+        {
+            failed = false;
+            silence();
+            continue;
         }
 
         const auto shape = readShape();
@@ -88,8 +106,12 @@ void IrLoader::loadEntry (const IrEntry& entry, double hostSampleRate)
 {
     double rate = 0.0;
     auto buffer = readIrEntry (entry, hostSampleRate, rate);
-    if (buffer.getNumSamples() == 0)
+    failed = buffer.getNumSamples() == 0;
+    if (failed)
+    {
+        silence();
         return;
+    }
 
     trimNoiseFloor (buffer, rate);
     normaliseEnergy (buffer);
@@ -98,6 +120,15 @@ void IrLoader::loadEntry (const IrEntry& entry, double hostSampleRate)
     original = std::move (buffer);
     originalRate = rate;
     originalT60 = profile.midT60;
+}
+
+void IrLoader::silence()
+{
+    original.setSize (0, 0);
+    engine.loadIr ({});
+    originalT60 = 0.0f;
+    installedDecayRatio = -1.0f;
+    installedDampingHz = -1.0f;
 }
 
 void IrLoader::install (Shape shape)

@@ -16,6 +16,14 @@ juce::String formatHz (double hertz)
     return hertz >= 1000.0 ? juce::String (hertz / 1000.0, hertz >= 10000.0 ? 1 : 2) + " kHz" : juce::String (juce::roundToInt (hertz)) + " Hz";
 }
 
+/** The program name in a catalogue id such as "Chambers/17 Sunset Chamber", without its category or number. */
+juce::String programNameFromId (const juce::String& id)
+{
+    const auto name = id.fromLastOccurrenceOf ("/", false, false);
+    const auto number = name.upToFirstOccurrenceOf (" ", false, false);
+    return number.containsOnly ("0123456789") && number.isNotEmpty() ? name.fromFirstOccurrenceOf (" ", false, false) : name;
+}
+
 /** Stores where on the knob the reverb's current IR sits, so the knob can show the part still being rebuilt in grey. */
 void showAppliedValue (juce::Slider& slider, float appliedValue)
 {
@@ -222,12 +230,23 @@ void LuckySevenView::setupRangeLabels (Knob& knob, const juce::String& minText, 
     style (knob.maxLabel, maxText, juce::Justification::centredLeft);
 }
 
+bool LuckySevenView::showsMissingProgram() const
+{
+    return ! items.empty() && (selectedItem() == nullptr || audioProcessor.isSelectedIrMissing());
+}
+
+void LuckySevenView::updateProgramTooltip()
+{
+    programButton.setTooltip (showsMissingProgram() ? juce::String::fromUTF8 ("Add its folder from \xc2\xb7\xc2\xb7\xc2\xb7 \xe2\x86\x92 IR folders")
+                              : listTab.getToggleState() ? "Back to the sound map" : "Show the program list");
+}
+
 void LuckySevenView::setView (lucky::BrowserPanel::View view)
 {
     browser.setView (view);
     mapTab.setToggleState (view == lucky::BrowserPanel::View::map, juce::dontSendNotification);
-    programButton.setTooltip (view == lucky::BrowserPanel::View::map ? "Show the program list" : "Back to the sound map");
     listTab.setToggleState (view == lucky::BrowserPanel::View::list, juce::dontSendNotification);
+    updateProgramTooltip();
     audioProcessor.getParameters().state.setProperty (LuckySevenProcessor::viewProperty,
                                                       lucky::BrowserPanel::viewToString (view), nullptr);
 }
@@ -382,6 +401,13 @@ void LuckySevenView::timerCallback()
         if (slotButtons[k].getToggleState() != (static_cast<int> (k) == audioProcessor.getActiveSlot()))
             slotButtons[k].setToggleState (static_cast<int> (k) == audioProcessor.getActiveSlot(), juce::dontSendNotification);
 
+    if (const auto missing = showsMissingProgram(); missing != shownMissing)
+    {
+        shownMissing = missing;
+        updateProgramTooltip();
+        repaint (getLocalBounds().removeFromTop (topBarHeight));
+    }
+
     if (const auto selected = audioProcessor.getSelectedIrId(); selected != shownSelection)
     {
         shownSelection = selected;
@@ -464,7 +490,13 @@ void LuckySevenView::paint (juce::Graphics& g)
     g.setColour (theme::background);
     g.fillRoundedRectangle (pill, pill.getHeight() * 0.5f);
 
-    if (const auto* item = selectedItem())
+    if (showsMissingProgram())
+    {
+        g.setColour (theme::textDim);
+        g.setFont (theme::labelFont (13.0f));
+        g.drawText ("Missing: " + programNameFromId (shownSelection), pill.withTrimmedLeft (46.0f).withTrimmedRight (62.0f), juce::Justification::centredLeft);
+    }
+    else if (const auto* item = selectedItem())
     {
         const auto textArea = pill.withTrimmedLeft (32.0f).withTrimmedRight (62.0f);
         g.setColour (accent);

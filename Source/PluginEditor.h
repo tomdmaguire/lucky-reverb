@@ -48,6 +48,8 @@ private:
     void setupKnob (Knob& knob, const juce::String& parameterId, const juce::String& name);
     void setupRangeLabels (Knob& knob, const juce::String& minText, const juce::String& maxText);
     const lucky::BrowserItem* selectedItem() const;
+    bool showsMissingProgram() const;
+    void updateProgramTooltip();
 
     LuckySevenProcessor& audioProcessor;
     juce::SharedResourcePointer<lucky::LuckyLookAndFeel> lookAndFeel;
@@ -69,6 +71,7 @@ private:
     juce::String shownSelection;
     float shownOriginalT60 = -1.0f;
     bool initialFocusGiven = false;
+    bool shownMissing = false;
     juce::Colour accent { lucky::theme::accent };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckySevenView)

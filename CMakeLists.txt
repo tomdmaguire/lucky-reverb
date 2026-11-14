@@ -87,6 +87,7 @@ target_sources(LuckySevenTests PRIVATE
     Tests/RealLibraryTests.cpp
     Tests/ReverbEngineTests.cpp
     Tests/IrDownloaderTests.cpp
+    Tests/IrLoaderTests.cpp
     Tests/TailConvolverTests.cpp
     ${LUCKY_SEVEN_CORE_SOURCES}
 )
