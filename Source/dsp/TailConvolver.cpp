@@ -10,14 +10,38 @@ constexpr int fftSize = 1 << fftOrder;
 constexpr int bins = fftSize / 2 + 1;
 static_assert (fftSize == 2 * TailConvolver::partitionSize);
 
-/** acc += a * b over interleaved complex spectra. */
-void multiplyAccumulate (float* acc, const float* a, const float* b) noexcept
+constexpr int splitSize = 2 * bins;
+
+/** acc += a * b over split complex spectra (all real parts, then all imaginary parts), which the compiler can vectorise. */
+void multiplyAccumulate (float* __restrict acc, const float* __restrict a, const float* __restrict b) noexcept
+{
+    const auto* aImag = a + bins;
+    const auto* bImag = b + bins;
+    auto* accImag = acc + bins;
+    for (int k = 0; k < bins; ++k)
+    {
+        acc[k] += a[k] * b[k] - aImag[k] * bImag[k];
+        accImag[k] += a[k] * bImag[k] + aImag[k] * b[k];
+    }
+}
+
+/** Copies the positive-frequency half of an interleaved JUCE real-only spectrum into split form. */
+void interleavedToSplit (const float* interleaved, float* split) noexcept
 {
     for (int k = 0; k < bins; ++k)
     {
-        const auto ar = a[2 * k], ai = a[2 * k + 1], br = b[2 * k], bi = b[2 * k + 1];
-        acc[2 * k] += ar * br - ai * bi;
-        acc[2 * k + 1] += ar * bi + ai * br;
+        split[k] = interleaved[2 * k];
+        split[bins + k] = interleaved[2 * k + 1];
+    }
+}
+
+/** Writes a split spectrum back as the interleaved positive half JUCE's inverse transform reads. */
+void splitToInterleaved (const float* split, float* interleaved) noexcept
+{
+    for (int k = 0; k < bins; ++k)
+    {
+        interleaved[2 * k] = split[k];
+        interleaved[2 * k + 1] = split[bins + k];
     }
 }
 } // namespace
@@ -33,6 +57,7 @@ TailConvolver::TailConvolver() : fft (fftOrder)
     frame.assign (2 * fftSize, 0.0f);
     previousBlock.assign (partitionSize, 0.0f);
     inputBlock.assign (partitionSize, 0.0f);
+    splitAccumulator.assign (splitSize, 0.0f);
     for (auto* channels : { &accumulator, &previousAccumulator })
         for (auto& channel : *channels)
             channel.assign (2 * fftSize, 0.0f);
@@ -80,16 +105,19 @@ std::unique_ptr<TailConvolver::Spectra> TailConvolver::makeSpectra (const juce::
         return spectra;
 
     juce::dsp::FFT transform (fftOrder);
+    std::vector<float> work (2 * fftSize);
     const auto count = (spectra->length + partitionSize - 1) / partitionSize;
     for (int ch = 0; ch < 2; ++ch)
     {
         const auto* source = tail.getReadPointer (std::min (ch, tail.getNumChannels() - 1));
         for (int p = 0; p < count; ++p)
         {
-            std::vector<float> spectrum (2 * fftSize, 0.0f);
+            std::fill (work.begin(), work.end(), 0.0f);
             const auto start = p * partitionSize;
-            std::copy_n (source + start, std::min (partitionSize, spectra->length - start), spectrum.begin());
-            transform.performRealOnlyForwardTransform (spectrum.data(), true);
+            std::copy_n (source + start, std::min (partitionSize, spectra->length - start), work.begin());
+            transform.performRealOnlyForwardTransform (work.data(), true);
+            std::vector<float> spectrum (splitSize);
+            interleavedToSplit (work.data(), spectrum.data());
             spectra->partitions[static_cast<size_t> (ch)].push_back (std::move (spectrum));
         }
     }
@@ -111,7 +139,7 @@ void TailConvolver::ensureHistory (size_t partitions)
     for (size_t i = 0; i < history.size(); ++i)
         grown.push_back (std::move (history[(historyFront + i) % history.size()]));
     while (grown.size() < partitions)
-        grown.emplace_back (2 * fftSize, 0.0f);
+        grown.emplace_back (splitSize, 0.0f);
 
     history = std::move (grown);
     historyFront = 0;
@@ -135,9 +163,8 @@ void TailConvolver::computeBlock()
     if (! history.empty())
     {
         historyFront = (historyFront + history.size() - 1) % history.size();
-        auto& newest = history[historyFront];
-        std::copy (frame.begin(), frame.end(), newest.begin());
-        fft.performRealOnlyForwardTransform (newest.data(), true);
+        fft.performRealOnlyForwardTransform (frame.data(), true);
+        interleavedToSplit (frame.data(), history[historyFront].data());
     }
 
     const auto convolve = [this] (const Spectra* spectra, std::array<std::vector<float>, 2>& out)
@@ -149,10 +176,12 @@ void TailConvolver::computeBlock()
             if (spectra == nullptr || spectra->length == 0)
                 continue;
 
+            std::fill (splitAccumulator.begin(), splitAccumulator.end(), 0.0f);
             const auto& parts = spectra->partitions[static_cast<size_t> (ch)];
             for (size_t p = 0; p < parts.size(); ++p)
-                multiplyAccumulate (acc.data(), history[(historyFront + p) % history.size()].data(), parts[p].data());
+                multiplyAccumulate (splitAccumulator.data(), history[(historyFront + p) % history.size()].data(), parts[p].data());
 
+            splitToInterleaved (splitAccumulator.data(), acc.data());
             fft.performRealOnlyInverseTransform (acc.data());
         }
     };

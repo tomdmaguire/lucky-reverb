@@ -59,6 +59,7 @@ private:
     std::vector<float> frame, previousBlock, inputBlock;
     std::vector<std::vector<float>> history;
     size_t historyFront = 0;
+    std::vector<float> splitAccumulator;
     std::array<std::vector<float>, 2> accumulator, previousAccumulator;
 
     std::unique_ptr<Spectra> active, fading;
