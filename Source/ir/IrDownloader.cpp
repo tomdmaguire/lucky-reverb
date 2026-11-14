@@ -10,6 +10,7 @@ constexpr int connectionTimeoutMs = 20000;
 constexpr int chunkSize = 1 << 16;
 constexpr juce::uint32 notifyIntervalMs = 100;
 constexpr juce::int64 minimumFreeBytes = 3LL * 1024 * 1024 * 1024;
+constexpr juce::int64 unpackMarginBytes = 64LL * 1024 * 1024;
 const juce::String partialFileName { ".lucky-seven-download.zip" };
 
 juce::String megabytes (juce::int64 bytes)
@@ -28,6 +29,7 @@ IrDownloader::IrDownloader() : juce::Thread ("Lucky Seven IR download") {}
 
 IrDownloader::~IrDownloader()
 {
+    stopNow();
     stopThread (10000);
 }
 
@@ -36,7 +38,9 @@ void IrDownloader::start (const juce::URL& archive, const juce::File& destinatio
     if (isBusy())
         return;
 
-    stopThread (1000);
+    stopNow();
+    stopThread (2000);
+    cancelled = false;
     source = archive;
     target = destination;
     setStatus (Stage::downloading, 0.0f, "Connecting...");
@@ -45,10 +49,17 @@ void IrDownloader::start (const juce::URL& archive, const juce::File& destinatio
 
 void IrDownloader::cancel()
 {
-    stopThread (10000);
-    if (target != juce::File())
-        target.getChildFile (partialFileName).deleteFile();
+    cancelled = true;
+    stopNow();
     setStatus (Stage::idle, 0.0f, {});
+}
+
+void IrDownloader::stopNow()
+{
+    signalThreadShouldExit();
+    const juce::ScopedLock scope (lock);
+    if (activeStream != nullptr)
+        activeStream->cancel();
 }
 
 IrDownloader::Status IrDownloader::getStatus() const
@@ -65,6 +76,9 @@ bool IrDownloader::isBusy() const
 
 void IrDownloader::setStatus (Stage stage, float progress, const juce::String& detail)
 {
+    if (cancelled && stage != Stage::idle)
+        return;
+
     {
         const juce::ScopedLock scope (lock);
         status = { stage, progress, detail };
@@ -101,15 +115,66 @@ void IrDownloader::run()
         setStatus (Stage::finished, 1.0f, "Done");
 }
 
+std::unique_ptr<juce::InputStream> IrDownloader::open()
+{
+    if (source.isLocalFile())
+    {
+        auto file = source.getLocalFile().createInputStream();
+        if (file == nullptr)
+            setStatus (Stage::failed, 0.0f, "Couldn't reach Samplicity. Check your internet connection and try again.");
+        return file;
+    }
+
+    auto web = std::make_unique<juce::WebInputStream> (source, false);
+    web->withConnectionTimeout (connectionTimeoutMs);
+    {
+        const juce::ScopedLock scope (lock);
+        activeStream = web.get();
+    }
+
+    const auto forget = [this]
+    {
+        const juce::ScopedLock scope (lock);
+        activeStream = nullptr;
+    };
+
+    if (threadShouldExit() || ! web->connect (nullptr))
+    {
+        forget();
+        setStatus (Stage::failed, 0.0f, "Couldn't reach Samplicity. Check your internet connection and try again.");
+        return nullptr;
+    }
+
+    const auto statusCode = web->getStatusCode();
+    const auto contentType = web->getResponseHeaders().getValue ("Content-Type", {});
+    if (statusCode != 200 || contentType.containsIgnoreCase ("text/html"))
+    {
+        forget();
+        setStatus (Stage::failed, 0.0f, "Samplicity's server didn't send the IRs (error " + juce::String (statusCode) + "). Try again later.");
+        return nullptr;
+    }
+
+    forget();
+    return web;
+}
+
 bool IrDownloader::download (juce::File& archiveFile)
 {
-    auto stream = source.createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)
-                                                .withConnectionTimeoutMs (connectionTimeoutMs));
+    auto stream = open();
     if (stream == nullptr)
-    {
-        setStatus (Stage::failed, 0.0f, "Couldn't reach Samplicity. Check your internet connection and try again.");
         return false;
+
+    if (auto* web = dynamic_cast<juce::WebInputStream*> (stream.get()))
+    {
+        const juce::ScopedLock scope (lock);
+        activeStream = web;
     }
+
+    const juce::ErasedScopeGuard forgetStream ([this]
+    {
+        const juce::ScopedLock scope (lock);
+        activeStream = nullptr;
+    });
 
     archiveFile.deleteFile();
     juce::FileOutputStream output (archiveFile);
@@ -170,21 +235,60 @@ bool IrDownloader::unpack (const juce::File& archiveFile)
         return false;
     }
 
+    juce::int64 unpackedBytes = 0;
+    for (int i = 0; i < count; ++i)
+        if (const auto* entry = zip.getEntry (i); entry != nullptr && shouldExtract (entry->filename))
+            unpackedBytes += entry->uncompressedSize;
+
+    if (target.getBytesFreeOnVolume() < unpackedBytes + unpackMarginBytes)
+    {
+        setStatus (Stage::failed, 0.0f, "Not enough free disk space: the IRs need " + megabytes (unpackedBytes) + " MB.");
+        return false;
+    }
+
     for (int i = 0; i < count; ++i)
     {
         if (threadShouldExit())
             return false;
 
         if (const auto* entry = zip.getEntry (i); entry != nullptr && shouldExtract (entry->filename))
-        {
-            if (const auto result = zip.uncompressEntry (i, target, true); result.failed())
-            {
-                setStatus (Stage::failed, 0.0f, "Couldn't unpack the IRs: " + result.getErrorMessage());
+            if (! extract (zip, i, target.getChildFile (entry->filename)))
                 return false;
-            }
-        }
 
         setStatus (Stage::unpacking, static_cast<float> (i + 1) / static_cast<float> (count), "Unpacking IRs...");
+    }
+
+    return true;
+}
+
+bool IrDownloader::extract (juce::ZipFile& zip, int index, const juce::File& file)
+{
+    const auto* entry = zip.getEntry (index);
+    if (entry->filename.endsWithChar ('/'))
+        return true;
+
+    if (entry->isSymbolicLink || ! file.isAChildOf (target))
+    {
+        setStatus (Stage::failed, 0.0f, "The downloaded archive has an unexpected file in it: " + entry->filename);
+        return false;
+    }
+
+    const std::unique_ptr<juce::InputStream> input (zip.createStreamForEntry (index));
+    const auto folderMade = file.getParentDirectory().createDirectory();
+    file.deleteFile();
+    juce::FileOutputStream output (file);
+    if (input == nullptr || folderMade.failed() || ! output.openedOk())
+    {
+        setStatus (Stage::failed, 0.0f, "Couldn't write " + file.getFullPathName());
+        return false;
+    }
+
+    const auto written = output.writeFromInputStream (*input, -1);
+    output.flush();
+    if (written != entry->uncompressedSize || output.getStatus().failed())
+    {
+        setStatus (Stage::failed, 0.0f, "Ran out of disk space while unpacking. Free some space and try again.");
+        return false;
     }
 
     return true;
