@@ -72,7 +72,8 @@ IrCatalogue::IrCatalogue() : juce::Thread ("Lucky Seven IR analysis")
     }
 
     loadCache();
-    rescan();
+    scan();
+    startThread (juce::Thread::Priority::low);
     downloader.addChangeListener (this);
 }
 
@@ -218,8 +219,12 @@ std::optional<IrEntry> IrCatalogue::findEntry (const juce::String& id) const
 
 void IrCatalogue::rescan()
 {
-    stopThread (5000);
+    scanRequested = true;
+    notify();
+}
 
+void IrCatalogue::scan()
+{
     const auto root = getRoot();
     if (root == defaultRoot() && ! root.exists())
         root.createDirectory();
@@ -232,18 +237,31 @@ void IrCatalogue::rescan()
     }
 
     sendChangeMessage();
-    startThread (juce::Thread::Priority::low);
 }
 
 void IrCatalogue::run()
+{
+    while (! threadShouldExit())
+    {
+        if (scanRequested.exchange (false))
+            scan();
+
+        analysePending();
+
+        if (! scanRequested)
+            wait (-1);
+    }
+}
+
+void IrCatalogue::analysePending()
 {
     const auto snapshot = getEntries();
     auto cacheChanged = false;
 
     for (const auto& entry : snapshot)
     {
-        if (threadShouldExit())
-            return;
+        if (threadShouldExit() || scanRequested)
+            break;
 
         const auto key = cacheKey (entry);
         std::optional<DecayProfile> profile;

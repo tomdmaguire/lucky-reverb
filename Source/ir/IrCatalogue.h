@@ -36,7 +36,8 @@ public:
     /** Stops scanning a folder the user added and rescans. */
     void removeRoot (const juce::File& folder);
 
-    /** Re-reads the IR folder to pick up added, removed or renamed files, then re-analyses anything new. */
+    /** Asks the background thread to re-read the IR folders, picking up added, removed or renamed files, then to
+        analyse anything new; listeners hear when the new list is ready. */
     void rescan();
 
     /** Snapshot of all programs in browse order. */
@@ -71,6 +72,8 @@ public:
 
 private:
     void run() override;
+    void scan();
+    void analysePending();
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void loadCache();
     void saveCache() const;
@@ -83,6 +86,7 @@ private:
     std::map<juce::String, DecayProfile> profiles;
     std::map<juce::String, DecayProfile> cache;
     std::set<juce::String> favourites;
+    std::atomic<bool> scanRequested { false };
     IrDownloader downloader;
 };
 
