@@ -1,7 +1,7 @@
 Installing Lucky Seven
 ======================
 
-The easiest way is the installer: download Lucky-Seven-<version>.pkg from
+The easiest way is the installer: download Lucky-Seven.pkg from
 https://github.com/tomdmaguire/lucky-seven/releases/latest and open it.
 These steps are for installing by hand from this zip instead.
 

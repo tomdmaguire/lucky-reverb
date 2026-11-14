@@ -112,6 +112,7 @@
   .manual summary { cursor: pointer; color: var(--text); font-family: var(--display); font-weight: 600; letter-spacing: 0.03em; font-size: 17px; }
   .manual[open] summary { margin-bottom: 8px; }
   .manual p { margin: 8px 0; }
+  .manual + .manual { margin-top: 12px; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: center; }
   .split-text p { color: var(--dim); margin: 0 0 12px; }
   .split-text p strong { color: var(--text); font-weight: 500; }
@@ -152,7 +153,7 @@
   <div class="wrap">
     <div class="hero">
       <div>
-        <span class="label">Free convolution reverb for macOS &middot; VST3 &amp; AU</span>
+        <span class="label">Free convolution reverb for macOS &middot; VST&reg;3 &amp; AU</span>
         <h1>Dial in the right reverb, fast.</h1>
         <p><strong>Explore reverbs on a visual map, shape the tone and tail, blend to taste.</strong> Lucky Seven comes with 134 reverbs captured from the Bricasti M7, and works with any impulse-response library you already own.</p>
         <div class="actions">
@@ -267,7 +268,7 @@
         <li>
           <div>
             <h3>Give the installer permission to run</h3>
-            <p>macOS blocks the installer the first time with <em>&ldquo;Lucky-Seven.pkg&rdquo; Not Opened</em>, because free apps like Lucky Seven aren't signed with a paid Apple certificate. To allow it:</p>
+            <p>macOS blocks the installer the first time with <em>&ldquo;Lucky-Seven.pkg&rdquo; Not Opened</em>, because Lucky Seven isn't signed or notarised by Apple (that needs a paid developer account). To allow it:</p>
             <ol class="substeps">
               <li>Click <strong>Done</strong> (not Move to Trash).</li>
               <li>Open <strong>System Settings &rarr; Privacy &amp; Security</strong> and scroll down to Security.</li>
@@ -299,6 +300,12 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Lucky Seven.
           <button type="button" data-copy="unblock">Copy</button>
         </div>
         <p>For the impulse responses, either click Download Bricasti IRs in the plugin, or download <a href="https://cdn.samplicity.com/downloads/Samplicity%20-%20Bricasti%20IRs%20version%202023-10.zip"><code>Samplicity - Bricasti IRs version 2023-10.zip</code></a> yourself and move the unzipped folder into <code>~/Music/Lucky Seven/IRs</code>.</p>
+      </details>
+
+      <details class="manual">
+        <summary>Updating or removing</summary>
+        <p>The installer replaces the old version. If you ever copied Lucky Seven into <code>~/Library/Audio/Plug-Ins</code> by hand, delete those copies so your DAW doesn't load the old one.</p>
+        <p>To remove Lucky Seven, delete <code>Lucky Seven.vst3</code> and <code>Lucky Seven.component</code> from <code>/Library/Audio/Plug-Ins/VST3</code> and <code>/Library/Audio/Plug-Ins/Components</code>. Your IRs stay in <code>~/Music/Lucky Seven</code>.</p>
       </details>
     </div>
   </section>
@@ -332,7 +339,7 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Lucky Seven.
 <footer>
   <div class="wrap">
     <p>Lucky Seven by <a href="https://github.com/tomdmaguire">Tom Maguire</a>. Free and open source under the AGPLv3. Built with JUCE; interface set in Barlow (SIL Open Font License).</p>
-    <p>Not affiliated with Bricasti Design or Samplicity.</p>
+    <p>Not affiliated with Bricasti Design or Samplicity. Bricasti and M7 are trademarks of Bricasti Design. Ableton is a trademark of Ableton AG. VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units is a trademark of Apple Inc.</p>
   </div>
 </footer>
 

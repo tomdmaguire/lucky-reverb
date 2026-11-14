@@ -1,6 +1,6 @@
 # Lucky Seven
 
-Dial in the right reverb, fast. Lucky Seven is a free true-stereo convolution reverb for macOS (VST3 and AU). It works with Samplicity's free captures of the Bricasti M7 (134 programs, downloaded from Samplicity in one click) and any other impulse-response library, and adds a decay control, a sound map for browsing, and quick ways to blend the reverb in.
+Dial in the right reverb, fast. Lucky Seven is a free true-stereo convolution reverb for macOS (VST®3 and AU). It works with Samplicity's free captures of the Bricasti M7 (134 programs, downloaded from Samplicity in one click) and any other impulse-response library, and adds a decay control, a sound map for browsing, and quick ways to blend the reverb in.
 
 Website: https://tomdmaguire.github.io/lucky-seven/
 
@@ -26,9 +26,11 @@ Website: https://tomdmaguire.github.io/lucky-seven/
 
 Download [**Lucky-Seven.pkg**](https://github.com/tomdmaguire/lucky-seven/releases/latest/download/Lucky-Seven.pkg) and open it. It installs the VST3 and Audio Unit (Apple Silicon and Intel) into `/Library/Audio/Plug-Ins`.
 
-Lucky Seven isn't signed with a paid Apple developer certificate, so macOS won't open the installer the first time. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+Lucky Seven isn't signed or notarised by Apple (that needs a paid developer account), so macOS won't open the installer the first time. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
 A zip for installing by hand is also on the [releases page](https://github.com/tomdmaguire/lucky-seven/releases/latest); its `INSTALL.txt` explains the steps.
+
+**Updating or removing.** The installer replaces the old version. If you ever copied Lucky Seven into `~/Library/Audio/Plug-Ins` by hand, delete those copies so your DAW doesn't load the old one. To remove Lucky Seven, delete `Lucky Seven.vst3` and `Lucky Seven.component` from `/Library/Audio/Plug-Ins/VST3` and `/Library/Audio/Plug-Ins/Components`. Your IRs stay in `~/Music/Lucky Seven`.
 
 ## The Bricasti M7 set
 
@@ -73,6 +75,6 @@ build/LuckySevenSnapshot --check-keys                         # keyboard navigat
 
 ## Licence
 
-Lucky Seven is released under the [GNU Affero General Public License v3.0](LICENSE). It is built with [JUCE](https://juce.com), which is used here under the AGPLv3.
+Copyright (C) 2026 Tom Maguire. Lucky Seven is free software under the [GNU Affero General Public License v3.0](LICENSE), with no warranty. It is built with [JUCE](https://juce.com), used here under the AGPLv3; the licences of the third-party code it includes are in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). The interface is set in Barlow (SIL Open Font License).
 
-Lucky Seven is an independent project and is not affiliated with or endorsed by Bricasti Design or Samplicity. No impulse responses are included with it. Bricasti and M7 are trademarks of Bricasti Design; they're used here only to say which captures Lucky Seven works with.
+Lucky Seven is an independent project and is not affiliated with or endorsed by Bricasti Design or Samplicity. No impulse responses are included with it. Bricasti and M7 are trademarks of Bricasti Design; they're used here only to say which captures Lucky Seven works with. VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units is a trademark of Apple Inc. Ableton is a trademark of Ableton AG. Other product names are trademarks of their owners.
