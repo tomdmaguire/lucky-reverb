@@ -491,7 +491,7 @@ void LuckySevenView::paint (juce::Graphics& g)
     g.fillRect (topBar);
 
     auto logo = topBar.removeFromLeft (logoWidth).reduced (16, 0).toFloat();
-    segment::paint (g, logo.removeFromLeft (26.0f).withSizeKeepingCentre (26.0f, 26.0f), segment::top | segment::topRight | segment::bottomRight, accent);
+    ripple::paint (g, logo.removeFromLeft (28.0f).withSizeKeepingCentre (28.0f, 28.0f), accent);
     g.setColour (theme::text);
     g.setFont (theme::labelFont (15.0f).withStyle ("Bold"));
     g.drawText ("LUCKY SEVEN", logo.withTrimmedLeft (10.0f), juce::Justification::centredLeft);
