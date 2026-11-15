@@ -21,7 +21,7 @@ public:
     IrCatalogue();
     ~IrCatalogue() override;
 
-    /** The main IR folder (~/Music/Lucky Seven/IRs); downloads go here. */
+    /** The main IR folder (~/Music/Lucky Reverb/IRs); downloads go here. */
     juce::File getRoot() const;
 
     /** Every folder scanned for IRs: the main folder first, then any the user added. */

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.0
+
+- Lucky Seven is now Lucky Reverb. Sessions saved with Lucky Seven open in Lucky Reverb with their settings.
+- New logo.
+- Impulse responses now live in `~/Music/Lucky Reverb/IRs`.
+
 ## v1.3.0
 
 - Opening the Lucky Seven window no longer pauses while it looks for new IRs; new files show up a moment later.

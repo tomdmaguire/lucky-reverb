@@ -28,7 +28,7 @@ juce::AudioBuffer<float> makeExponentialNoise (float t60Seconds, float lengthSec
 class DecayShaperTests final : public juce::UnitTest
 {
 public:
-    DecayShaperTests() : juce::UnitTest ("DecayShaper", "Lucky Seven") {}
+    DecayShaperTests() : juce::UnitTest ("DecayShaper", "Lucky Reverb") {}
 
     void runTest() override
     {
@@ -134,7 +134,7 @@ static DecayShaperTests decayShaperTests;
 class NoiseFloorTests final : public juce::UnitTest
 {
 public:
-    NoiseFloorTests() : juce::UnitTest ("NoiseFloor", "Lucky Seven") {}
+    NoiseFloorTests() : juce::UnitTest ("NoiseFloor", "Lucky Reverb") {}
 
     void runTest() override
     {

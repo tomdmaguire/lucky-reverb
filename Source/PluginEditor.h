@@ -6,8 +6,8 @@
 #include "ui/KnobLookAndFeel.h"
 #include "ui/Theme.h"
 
-/** The whole plugin interface, laid out at a fixed 900 x 600; LuckySevenEditor scales it to the window size. */
-class LuckySevenView final : public juce::Component,
+/** The whole plugin interface, laid out at a fixed 900 x 600; LuckyReverbEditor scales it to the window size. */
+class LuckyReverbView final : public juce::Component,
                              private juce::ChangeListener,
                              private juce::Timer
 {
@@ -15,8 +15,8 @@ public:
     static constexpr int baseWidth = 900;
     static constexpr int baseHeight = 600;
 
-    explicit LuckySevenView (LuckySevenProcessor&);
-    ~LuckySevenView() override;
+    explicit LuckyReverbView (LuckyReverbProcessor&);
+    ~LuckyReverbView() override;
 
     /** Adds the Window size submenu to the ••• menu; set by the editor. */
     std::function<void (juce::PopupMenu&)> addWindowSizeMenu;
@@ -52,7 +52,7 @@ private:
     bool showsMissingProgram() const;
     void updateProgramTooltip();
 
-    LuckySevenProcessor& audioProcessor;
+    LuckyReverbProcessor& audioProcessor;
     juce::SharedResourcePointer<lucky::LuckyLookAndFeel> lookAndFeel;
     lucky::KnobLookAndFeel knobLook;
     juce::TooltipWindow tooltips { this, 400 };
@@ -77,17 +77,17 @@ private:
     juce::uint32 lastRefreshMs = 0;
     juce::Colour accent { lucky::theme::accent };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckySevenView)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckyReverbView)
 };
 
-/** Resizable host window: keeps a 3:2 aspect ratio and scales LuckySevenView to fit, remembering the size globally. */
-class LuckySevenEditor final : public lucky::ScaledEditor
+/** Resizable host window: keeps a 3:2 aspect ratio and scales LuckyReverbView to fit, remembering the size globally. */
+class LuckyReverbEditor final : public lucky::ScaledEditor
 {
 public:
-    explicit LuckySevenEditor (LuckySevenProcessor&);
+    explicit LuckyReverbEditor (LuckyReverbProcessor&);
 
 private:
-    LuckySevenView view;
+    LuckyReverbView view;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckySevenEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckyReverbEditor)
 };

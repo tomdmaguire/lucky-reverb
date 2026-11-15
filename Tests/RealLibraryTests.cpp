@@ -4,11 +4,11 @@
 class RealLibraryTests final : public juce::UnitTest
 {
 public:
-    RealLibraryTests() : juce::UnitTest ("RealLibrary", "Lucky Seven") {}
+    RealLibraryTests() : juce::UnitTest ("RealLibrary", "Lucky Reverb") {}
 
     void runTest() override
     {
-        const auto rootPath = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_IR_ROOT", {});
+        const auto rootPath = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_IR_ROOT", {});
         if (rootPath.isEmpty())
             return;
 
@@ -49,12 +49,12 @@ static RealLibraryTests realLibraryTests;
 class ExtraLibraryTests final : public juce::UnitTest
 {
 public:
-    ExtraLibraryTests() : juce::UnitTest ("ExtraLibrary", "Lucky Seven") {}
+    ExtraLibraryTests() : juce::UnitTest ("ExtraLibrary", "Lucky Reverb") {}
 
     void runTest() override
     {
-        const auto mainRoot = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_IR_ROOT", {});
-        const auto extraRoot = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_EXTRA_IR_ROOT", {});
+        const auto mainRoot = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_IR_ROOT", {});
+        const auto extraRoot = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_EXTRA_IR_ROOT", {});
         if (mainRoot.isEmpty() || extraRoot.isEmpty())
             return;
 

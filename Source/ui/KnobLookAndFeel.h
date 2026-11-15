@@ -5,7 +5,7 @@
 namespace lucky
 {
 
-/** Lucky Seven's own controls on top of the shared Lucky look: arc knobs (with an OFF state for the cuts and a grey
+/** Lucky Reverb's own controls on top of the shared Lucky look: arc knobs (with an OFF state for the cuts and a grey
     arc for the part of Decay or Damping not yet heard) and the round ‹ › buttons beside the program name.
     Set on those controls only; everything else uses the shared LuckyLookAndFeel. */
 class KnobLookAndFeel final : public juce::LookAndFeel_V4

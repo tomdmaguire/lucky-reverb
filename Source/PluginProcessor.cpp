@@ -8,24 +8,24 @@ const juce::String defaultIrId { "Chambers/17 Sunset Chamber" };
 /** Re-expresses damping in A/B slots saved before its range was extended down from 1 kHz, keeping the same frequency. */
 void migrateSlotDamping (juce::ValueTree& state)
 {
-    const juce::Identifier damping (LuckySevenProcessor::dampingId);
+    const juce::Identifier damping (LuckyReverbProcessor::dampingId);
     const auto maxHz = lucky::ReverbEngine::maxCutHz;
 
     for (auto slot : state)
-        if (slot.hasType (LuckySevenProcessor::slotType) && slot.hasProperty (damping))
+        if (slot.hasType (LuckyReverbProcessor::slotType) && slot.hasProperty (damping))
         {
             const auto proportion = static_cast<float> (slot.getProperty (damping));
-            const auto hertz = LuckySevenProcessor::legacyDampingMinHz * std::pow (maxHz / LuckySevenProcessor::legacyDampingMinHz, proportion);
-            slot.setProperty (damping, std::log (hertz / LuckySevenProcessor::dampingMinHz) / std::log (maxHz / LuckySevenProcessor::dampingMinHz), nullptr);
+            const auto hertz = LuckyReverbProcessor::legacyDampingMinHz * std::pow (maxHz / LuckyReverbProcessor::legacyDampingMinHz, proportion);
+            slot.setProperty (damping, std::log (hertz / LuckyReverbProcessor::dampingMinHz) / std::log (maxHz / LuckyReverbProcessor::dampingMinHz), nullptr);
         }
 }
 } // namespace
 
-LuckySevenProcessor::LuckySevenProcessor()
+LuckyReverbProcessor::LuckyReverbProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      parameters (*this, nullptr, "LuckySeven", createLayout())
+      parameters (*this, nullptr, "LuckySeven" /* Lucky Seven's state type, so sessions saved before the rename still load */, createLayout())
 {
     predelayMs = parameters.getRawParameterValue (predelayId);
     mixPercent = parameters.getRawParameterValue (mixId);
@@ -40,13 +40,13 @@ LuckySevenProcessor::LuckySevenProcessor()
     catalogue->addChangeListener (this);
 }
 
-LuckySevenProcessor::~LuckySevenProcessor()
+LuckyReverbProcessor::~LuckyReverbProcessor()
 {
     catalogue->removeChangeListener (this);
     loader.reset();
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout LuckySevenProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout LuckyReverbProcessor::createLayout()
 {
     using Range = juce::NormalisableRange<float>;
     const auto msLabel = juce::AudioParameterFloatAttributes().withLabel ("ms");
@@ -82,7 +82,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout LuckySevenProcessor::createL
     };
 }
 
-void LuckySevenProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+void LuckyReverbProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     const auto rateChanged = ! juce::approximatelyEqual (sampleRate, hostSampleRate);
     hostSampleRate = sampleRate;
@@ -92,9 +92,9 @@ void LuckySevenProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
         requestSelectedFile();
 }
 
-void LuckySevenProcessor::releaseResources() {}
+void LuckyReverbProcessor::releaseResources() {}
 
-bool LuckySevenProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool LuckyReverbProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
     const auto in = layouts.getMainInputChannelSet();
@@ -102,7 +102,7 @@ bool LuckySevenProcessor::isBusesLayoutSupported (const BusesLayout& layouts) co
     return supported && (in == out || in == juce::AudioChannelSet::mono());
 }
 
-void LuckySevenProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void LuckyReverbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
 
@@ -131,25 +131,25 @@ void LuckySevenProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     engine.process (buffer);
 }
 
-double LuckySevenProcessor::getTailLengthSeconds() const
+double LuckyReverbProcessor::getTailLengthSeconds() const
 {
     const auto decay = parameters.getRawParameterValue (decayId)->load() / 100.0f;
     const auto seconds = getOriginalT60() * decay * 1.5f + predelayMs->load() / 1000.0f;
     return std::max (1.0, static_cast<double> (seconds));
 }
 
-juce::AudioProcessorEditor* LuckySevenProcessor::createEditor()
+juce::AudioProcessorEditor* LuckyReverbProcessor::createEditor()
 {
-    return new LuckySevenEditor (*this);
+    return new LuckyReverbEditor (*this);
 }
 
-void LuckySevenProcessor::getStateInformation (juce::MemoryBlock& destData)
+void LuckyReverbProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     if (const auto xml = parameters.copyState().createXml())
         copyXmlToBinary (*xml, destData);
 }
 
-void LuckySevenProcessor::setStateInformation (const void* data, int sizeInBytes)
+void LuckyReverbProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     const auto xml = getXmlFromBinary (data, sizeInBytes);
     if (xml == nullptr || ! xml->hasTagName (parameters.state.getType()))
@@ -164,23 +164,23 @@ void LuckySevenProcessor::setStateInformation (const void* data, int sizeInBytes
     requestSelectedFile();
 }
 
-void LuckySevenProcessor::selectIr (const juce::String& id)
+void LuckyReverbProcessor::selectIr (const juce::String& id)
 {
     parameters.state.setProperty (irIdProperty, id, nullptr);
     requestSelectedFile();
 }
 
-int LuckySevenProcessor::getActiveSlot() const
+int LuckyReverbProcessor::getActiveSlot() const
 {
     return static_cast<int> (parameters.state.getProperty (activeSlotProperty, 0));
 }
 
-juce::ValueTree LuckySevenProcessor::findSlot (int slot) const
+juce::ValueTree LuckyReverbProcessor::findSlot (int slot) const
 {
     return parameters.state.getChildWithProperty (slotIndexProperty, slot);
 }
 
-juce::ValueTree LuckySevenProcessor::captureSlot (int slot) const
+juce::ValueTree LuckyReverbProcessor::captureSlot (int slot) const
 {
     juce::ValueTree snapshot (slotType);
     snapshot.setProperty (slotIndexProperty, slot, nullptr);
@@ -193,7 +193,7 @@ juce::ValueTree LuckySevenProcessor::captureSlot (int slot) const
     return snapshot;
 }
 
-void LuckySevenProcessor::applySlot (const juce::ValueTree& snapshot)
+void LuckyReverbProcessor::applySlot (const juce::ValueTree& snapshot)
 {
     for (auto* parameter : AudioProcessor::getParameters())
         if (const auto* withId = dynamic_cast<juce::AudioProcessorParameterWithID*> (parameter))
@@ -208,7 +208,7 @@ void LuckySevenProcessor::applySlot (const juce::ValueTree& snapshot)
         selectIr (snapshot.getProperty (irIdProperty).toString());
 }
 
-void LuckySevenProcessor::switchToSlot (int slot)
+void LuckyReverbProcessor::switchToSlot (int slot)
 {
     const auto active = getActiveSlot();
     if (slot == active)
@@ -233,12 +233,12 @@ void LuckySevenProcessor::switchToSlot (int slot)
     parameters.state.setProperty (activeSlotProperty, slot, nullptr);
 }
 
-juce::String LuckySevenProcessor::getSelectedIrId() const
+juce::String LuckyReverbProcessor::getSelectedIrId() const
 {
     return parameters.state.getProperty (irIdProperty, defaultIrId).toString();
 }
 
-void LuckySevenProcessor::requestSelectedFile()
+void LuckyReverbProcessor::requestSelectedFile()
 {
     const auto entry = catalogue->findEntry (getSelectedIrId());
     selectedMissing = ! entry.has_value();
@@ -248,7 +248,7 @@ void LuckySevenProcessor::requestSelectedFile()
         loader->requestSilence();
 }
 
-void LuckySevenProcessor::changeListenerCallback (juce::ChangeBroadcaster*)
+void LuckyReverbProcessor::changeListenerCallback (juce::ChangeBroadcaster*)
 {
     if (selectedMissing)
         requestSelectedFile();
@@ -256,5 +256,5 @@ void LuckySevenProcessor::changeListenerCallback (juce::ChangeBroadcaster*)
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new LuckySevenProcessor();
+    return new LuckyReverbProcessor();
 }

@@ -144,8 +144,8 @@ int main (int argc, char** argv)
 
     if (argc < 2)
     {
-        std::cerr << "usage: LuckySevenBench <ir.wav> [decay ratio] [block size] [host sample rate]\n"
-                     "       LuckySevenBench --paced <ir.wav | synthetic:seconds> [host sample rate] [block size]\n";
+        std::cerr << "usage: LuckyReverbBench <ir.wav> [decay ratio] [block size] [host sample rate]\n"
+                     "       LuckyReverbBench --paced <ir.wav | synthetic:seconds> [host sample rate] [block size]\n";
         return 1;
     }
 

@@ -43,7 +43,7 @@ struct Worker final : juce::Thread
 class TailConvolverTests final : public juce::UnitTest
 {
 public:
-    TailConvolverTests() : juce::UnitTest ("TailConvolver", "Lucky Seven") {}
+    TailConvolverTests() : juce::UnitTest ("TailConvolver", "Lucky Reverb") {}
 
     void runTest() override
     {

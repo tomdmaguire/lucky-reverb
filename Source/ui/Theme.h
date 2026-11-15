@@ -2,7 +2,7 @@
 
 #include <lucky_ui/lucky_ui.h>
 
-/** Lucky Seven's additions to the shared Lucky palette: category colours, the favourites heart and duration text. */
+/** Lucky Reverb's additions to the shared Lucky palette: category colours, the favourites heart and duration text. */
 namespace lucky::theme
 {
 

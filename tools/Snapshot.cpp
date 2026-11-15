@@ -25,22 +25,22 @@ juce::Component* findById (juce::Component& parent, const juce::String& id)
     return nullptr;
 }
 
-juce::RangedAudioParameter& parameter (LuckySevenProcessor& processor, const juce::String& id)
+juce::RangedAudioParameter& parameter (LuckyReverbProcessor& processor, const juce::String& id)
 {
     return *processor.getParameters().getParameter (id);
 }
 
-juce::String describe (LuckySevenProcessor& processor)
+juce::String describe (LuckyReverbProcessor& processor)
 {
     const auto& state = processor.getParameters().state;
-    return "ir=" + processor.getSelectedIrId() + "  decay=" + parameter (processor, LuckySevenProcessor::decayId).getCurrentValueAsText()
-         + "  mix=" + parameter (processor, LuckySevenProcessor::mixId).getCurrentValueAsText()
-         + "  damping=" + parameter (processor, LuckySevenProcessor::dampingId).getCurrentValueAsText()
+    return "ir=" + processor.getSelectedIrId() + "  decay=" + parameter (processor, LuckyReverbProcessor::decayId).getCurrentValueAsText()
+         + "  mix=" + parameter (processor, LuckyReverbProcessor::mixId).getCurrentValueAsText()
+         + "  damping=" + parameter (processor, LuckyReverbProcessor::dampingId).getCurrentValueAsText()
          + "  slot=" + juce::String (processor.getActiveSlot())
-         + "  filter=" + state.getProperty (LuckySevenProcessor::mapFilterProperty).toString();
+         + "  filter=" + state.getProperty (LuckyReverbProcessor::mapFilterProperty).toString();
 }
 
-void setValue (LuckySevenProcessor& processor, const juce::String& id, float value)
+void setValue (LuckyReverbProcessor& processor, const juce::String& id, float value)
 {
     auto& target = parameter (processor, id);
     target.setValueNotifyingHost (target.convertTo0to1 (value));
@@ -50,17 +50,17 @@ void setValue (LuckySevenProcessor& processor, const juce::String& id, float val
 int checkState()
 {
     std::unique_ptr<juce::AudioProcessor> owner (createPluginFilter());
-    auto& processor = dynamic_cast<LuckySevenProcessor&> (*owner);
+    auto& processor = dynamic_cast<LuckyReverbProcessor&> (*owner);
 
-    setValue (processor, LuckySevenProcessor::decayId, 50.0f);
-    processor.getParameters().state.setProperty (LuckySevenProcessor::mapFilterProperty, "1,3", nullptr);
+    setValue (processor, LuckyReverbProcessor::decayId, 50.0f);
+    processor.getParameters().state.setProperty (LuckyReverbProcessor::mapFilterProperty, "1,3", nullptr);
     std::cout << "A edited:       " << describe (processor) << "\n";
 
     processor.switchToSlot (1);
     std::cout << "B (copy of A):  " << describe (processor) << "\n";
 
-    setValue (processor, LuckySevenProcessor::mixId, 80.0f);
-    setValue (processor, LuckySevenProcessor::dampingId, 3000.0f);
+    setValue (processor, LuckyReverbProcessor::mixId, 80.0f);
+    setValue (processor, LuckyReverbProcessor::dampingId, 3000.0f);
     processor.selectIr ("Plates/06 Vocal Plate");
     std::cout << "B edited:       " << describe (processor) << "\n";
 
@@ -70,7 +70,7 @@ int checkState()
     juce::MemoryBlock blob;
     processor.getStateInformation (blob);
     std::unique_ptr<juce::AudioProcessor> restoredOwner (createPluginFilter());
-    auto& restored = dynamic_cast<LuckySevenProcessor&> (*restoredOwner);
+    auto& restored = dynamic_cast<LuckyReverbProcessor&> (*restoredOwner);
     restored.setStateInformation (blob.getData(), static_cast<int> (blob.getSize()));
     std::cout << "restored copy:  " << describe (restored) << "\n";
 
@@ -94,7 +94,7 @@ int checkState()
         juce::MemoryBlock legacyBlob;
         juce::AudioProcessor::copyXmlToBinary (*xml, legacyBlob);
         std::unique_ptr<juce::AudioProcessor> legacyOwner (createPluginFilter());
-        auto& legacy = dynamic_cast<LuckySevenProcessor&> (*legacyOwner);
+        auto& legacy = dynamic_cast<LuckyReverbProcessor&> (*legacyOwner);
         legacy.setStateInformation (legacyBlob.getData(), static_cast<int> (legacyBlob.getSize()));
         std::cout << ("high cut " + juce::String (savedHighCut) + ":").paddedRight (' ', 16) << describe (legacy) << "\n";
         legacy.switchToSlot (1);
@@ -107,7 +107,7 @@ int checkState()
 int checkKeys()
 {
     std::unique_ptr<juce::AudioProcessor> owner (createPluginFilter());
-    auto& processor = dynamic_cast<LuckySevenProcessor&> (*owner);
+    auto& processor = dynamic_cast<LuckyReverbProcessor&> (*owner);
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditorAndMakeActive());
     pumpMessages (1.5);
 
@@ -128,29 +128,29 @@ int checkKeys()
 
 /** Renders the editor to a PNG. Modes: "list", "search:<text>" (list view), "mapsearch:<text>", "active" (plays test hits first), "timing",
     "download-failed" (an empty IR folder after a failed download), or a scale such as "150%".
-    Set LUCKY_SEVEN_SNAPSHOT_IR to a program id to choose the program shown (an unknown id shows the missing-IR state). */
+    Set LUCKY_REVERB_SNAPSHOT_IR to a program id to choose the program shown (an unknown id shows the missing-IR state). */
 int snapshot (const juce::String& path, const juce::String& mode)
 {
-    const auto emptyRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lucky-seven-snapshot-empty");
+    const auto emptyRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lucky-reverb-snapshot-empty");
     if (mode == "download-failed")
     {
         emptyRoot.deleteRecursively();
         emptyRoot.createDirectory();
-        setenv ("LUCKY_SEVEN_IR_ROOT_OVERRIDE", emptyRoot.getFullPathName().toRawUTF8(), 1);
+        setenv ("LUCKY_REVERB_IR_ROOT_OVERRIDE", emptyRoot.getFullPathName().toRawUTF8(), 1);
     }
 
     std::unique_ptr<juce::AudioProcessor> processor (createPluginFilter());
     processor->prepareToPlay (48000.0, 512);
 
-    if (const auto program = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_SNAPSHOT_IR", {}); program.isNotEmpty())
-        dynamic_cast<LuckySevenProcessor&> (*processor).selectIr (program);
+    if (const auto program = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_SNAPSHOT_IR", {}); program.isNotEmpty())
+        dynamic_cast<LuckyReverbProcessor&> (*processor).selectIr (program);
 
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditorAndMakeActive());
-    pumpMessages (juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_SNAPSHOT_WAIT", "1.5").getDoubleValue());
+    pumpMessages (juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_SNAPSHOT_WAIT", "1.5").getDoubleValue());
 
     if (mode == "download-failed")
     {
-        dynamic_cast<LuckySevenProcessor&> (*processor).getCatalogue().getDownloader().start (juce::URL (emptyRoot.getChildFile ("missing.zip")), emptyRoot);
+        dynamic_cast<LuckyReverbProcessor&> (*processor).getCatalogue().getDownloader().start (juce::URL (emptyRoot.getChildFile ("missing.zip")), emptyRoot);
         pumpMessages (1.0);
     }
 
@@ -229,8 +229,8 @@ int main (int argc, char** argv)
 {
     if (argc < 2)
     {
-        std::cerr << "usage: LuckySevenSnapshot <out.png> [list|active|timing|download-failed|search:<text>|mapsearch:<text>|hover:<id>|150%]\n"
-                     "       LuckySevenSnapshot --check-state | --check-keys\n";
+        std::cerr << "usage: LuckyReverbSnapshot <out.png> [list|active|timing|download-failed|search:<text>|mapsearch:<text>|hover:<id>|150%]\n"
+                     "       LuckyReverbSnapshot --check-state | --check-keys\n";
         return 1;
     }
 

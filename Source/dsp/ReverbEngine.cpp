@@ -21,7 +21,7 @@ constexpr float openLowCutHz = ReverbEngine::minCutHz + 0.5f;
 } // namespace
 
 ReverbEngine::TailWorker::TailWorker (std::array<TailConvolver, 2>& tailsToServe)
-    : juce::Thread ("Lucky Seven reverb tail"), tails (tailsToServe)
+    : juce::Thread ("Lucky Reverb reverb tail"), tails (tailsToServe)
 {
 }
 

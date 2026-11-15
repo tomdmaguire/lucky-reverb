@@ -38,7 +38,7 @@ void showAppliedValue (juce::Slider& slider, float appliedValue)
 }
 } // namespace
 
-LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
+LuckyReverbView::LuckyReverbView (LuckyReverbProcessor& p)
     : audioProcessor (p),
       browser ([this] (const juce::String& id) { audioProcessor.selectIr (id); },
                [this] (const juce::String& id) { audioProcessor.getCatalogue().toggleFavourite (id); },
@@ -54,7 +54,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
 
     std::set<int> savedFilter;
     for (const auto& token : juce::StringArray::fromTokens (
-             audioProcessor.getParameters().state.getProperty (LuckySevenProcessor::mapFilterProperty).toString(), ",", ""))
+             audioProcessor.getParameters().state.getProperty (LuckyReverbProcessor::mapFilterProperty).toString(), ",", ""))
         if (token.isNotEmpty())
             savedFilter.insert (token.getIntValue());
     browser.setMapFilter (savedFilter);
@@ -63,7 +63,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
         juce::StringArray tokens;
         for (const auto category : filter)
             tokens.add (juce::String (category));
-        audioProcessor.getParameters().state.setProperty (LuckySevenProcessor::mapFilterProperty, tokens.joinIntoString (","), nullptr);
+        audioProcessor.getParameters().state.setProperty (LuckyReverbProcessor::mapFilterProperty, tokens.joinIntoString (","), nullptr);
     });
 
     for (auto* tab : { &mapTab, &listTab })
@@ -78,7 +78,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
     mapTab.setTooltip ("Sound map (Tab switches views)");
     listTab.setTooltip ("Program list (Tab switches views)");
     setView (lucky::BrowserPanel::viewFromString (
-        audioProcessor.getParameters().state.getProperty (LuckySevenProcessor::viewProperty, "map").toString()));
+        audioProcessor.getParameters().state.getProperty (LuckyReverbProcessor::viewProperty, "map").toString()));
 
     previousButton.onClick = [this] { stepProgram (-1); };
     nextButton.onClick = [this] { stepProgram (1); };
@@ -125,12 +125,12 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
     menuButton.setTooltip ("IR folder options");
     addAndMakeVisible (menuButton);
 
-    setupKnob (predelay, LuckySevenProcessor::predelayId, "PRE-DELAY");
-    setupKnob (decay, LuckySevenProcessor::decayId, "DECAY");
-    setupKnob (lowCut, LuckySevenProcessor::lowCutId, "LOW CUT");
-    setupKnob (damping, LuckySevenProcessor::dampingId, "DAMPING");
-    setupKnob (width, LuckySevenProcessor::widthId, "WIDTH");
-    setupKnob (mix, LuckySevenProcessor::mixId, "MIX");
+    setupKnob (predelay, LuckyReverbProcessor::predelayId, "PRE-DELAY");
+    setupKnob (decay, LuckyReverbProcessor::decayId, "DECAY");
+    setupKnob (lowCut, LuckyReverbProcessor::lowCutId, "LOW CUT");
+    setupKnob (damping, LuckyReverbProcessor::dampingId, "DAMPING");
+    setupKnob (width, LuckyReverbProcessor::widthId, "WIDTH");
+    setupKnob (mix, LuckyReverbProcessor::mixId, "MIX");
     setupRangeLabels (lowCut, "20 Hz", "1 kHz");
     setupRangeLabels (damping, "250 Hz", "20 kHz");
 
@@ -148,7 +148,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
     for (size_t i = 0; i < modeButtons.size(); ++i)
     {
         auto& button = modeButtons[i];
-        button.setButtonText (LuckySevenProcessor::outputModes[static_cast<int> (i)].toUpperCase());
+        button.setButtonText (LuckyReverbProcessor::outputModes[static_cast<int> (i)].toUpperCase());
         button.getProperties().set ("small", true);
         button.setClickingTogglesState (false);
         button.onClick = [this, i] { modeAttachment->setValueAsCompleteGesture (static_cast<float> (i)); };
@@ -159,7 +159,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
     modeButtons[2].setTooltip ("Send: 100% reverb, for return tracks");
 
     modeAttachment = std::make_unique<juce::ParameterAttachment> (
-        *audioProcessor.getParameters().getParameter (LuckySevenProcessor::outputModeId),
+        *audioProcessor.getParameters().getParameter (LuckyReverbProcessor::outputModeId),
         [this] (float value) { showOutputMode (juce::roundToInt (value)); });
     modeAttachment->sendInitialUpdate();
     decay.slider.textFromValueFunction = [this] (double percent)
@@ -186,7 +186,7 @@ LuckySevenView::LuckySevenView (LuckySevenProcessor& p)
     startTimerHz (30);
 }
 
-LuckySevenView::~LuckySevenView()
+LuckyReverbView::~LuckyReverbView()
 {
     audioProcessor.getCatalogue().getDownloader().removeChangeListener (this);
     audioProcessor.getCatalogue().removeChangeListener (this);
@@ -197,7 +197,7 @@ LuckySevenView::~LuckySevenView()
     setLookAndFeel (nullptr);
 }
 
-void LuckySevenView::setupLabel (juce::Label& label, const juce::String& text)
+void LuckyReverbView::setupLabel (juce::Label& label, const juce::String& text)
 {
     label.setText (text, juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
@@ -206,7 +206,7 @@ void LuckySevenView::setupLabel (juce::Label& label, const juce::String& text)
     addAndMakeVisible (label);
 }
 
-void LuckySevenView::setupKnob (Knob& knob, const juce::String& parameterId, const juce::String& name)
+void LuckyReverbView::setupKnob (Knob& knob, const juce::String& parameterId, const juce::String& name)
 {
     knob.attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         audioProcessor.getParameters(), parameterId, knob.slider);
@@ -215,7 +215,7 @@ void LuckySevenView::setupKnob (Knob& knob, const juce::String& parameterId, con
     addAndMakeVisible (knob.slider);
 }
 
-void LuckySevenView::setupRangeLabels (Knob& knob, const juce::String& minText, const juce::String& maxText)
+void LuckyReverbView::setupRangeLabels (Knob& knob, const juce::String& minText, const juce::String& maxText)
 {
     const auto style = [this] (juce::Label& label, const juce::String& text, juce::Justification justification)
     {
@@ -231,28 +231,28 @@ void LuckySevenView::setupRangeLabels (Knob& knob, const juce::String& minText, 
     style (knob.maxLabel, maxText, juce::Justification::centredLeft);
 }
 
-bool LuckySevenView::showsMissingProgram() const
+bool LuckyReverbView::showsMissingProgram() const
 {
     return ! items.empty() && (selectedItem() == nullptr || audioProcessor.isSelectedIrMissing());
 }
 
-void LuckySevenView::updateProgramTooltip()
+void LuckyReverbView::updateProgramTooltip()
 {
     programButton.setTooltip (showsMissingProgram() ? juce::String::fromUTF8 ("Add its folder from \xc2\xb7\xc2\xb7\xc2\xb7 \xe2\x86\x92 IR folders")
                               : listTab.getToggleState() ? "Back to the sound map" : "Show the program list");
 }
 
-void LuckySevenView::setView (lucky::BrowserPanel::View view)
+void LuckyReverbView::setView (lucky::BrowserPanel::View view)
 {
     browser.setView (view);
     mapTab.setToggleState (view == lucky::BrowserPanel::View::map, juce::dontSendNotification);
     listTab.setToggleState (view == lucky::BrowserPanel::View::list, juce::dontSendNotification);
     updateProgramTooltip();
-    audioProcessor.getParameters().state.setProperty (LuckySevenProcessor::viewProperty,
+    audioProcessor.getParameters().state.setProperty (LuckyReverbProcessor::viewProperty,
                                                       lucky::BrowserPanel::viewToString (view), nullptr);
 }
 
-bool LuckySevenView::keyPressed (const juce::KeyPress& key)
+bool LuckyReverbView::keyPressed (const juce::KeyPress& key)
 {
     if (key.getKeyCode() != juce::KeyPress::tabKey)
         return false;
@@ -261,7 +261,7 @@ bool LuckySevenView::keyPressed (const juce::KeyPress& key)
     return true;
 }
 
-void LuckySevenView::showOutputMode (int mode)
+void LuckyReverbView::showOutputMode (int mode)
 {
     if (mode == outputMode)
         return;
@@ -280,14 +280,14 @@ void LuckySevenView::showOutputMode (int mode)
     }
     else
     {
-        const auto& parameterId = mode == 1 ? LuckySevenProcessor::blendId : LuckySevenProcessor::mixId;
+        const auto& parameterId = mode == 1 ? LuckyReverbProcessor::blendId : LuckyReverbProcessor::mixId;
         mix.attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
             audioProcessor.getParameters(), parameterId, mix.slider);
 
         if (mode == 1)
             mix.slider.textFromValueFunction = [] (double db)
             {
-                return db <= LuckySevenProcessor::blendSilentDb ? juce::String ("-INF dB") : juce::String (db, 1) + " dB";
+                return db <= LuckyReverbProcessor::blendSilentDb ? juce::String ("-INF dB") : juce::String (db, 1) + " dB";
             };
         else
             mix.slider.textFromValueFunction = [] (double percent) { return juce::String (juce::roundToInt (percent)) + "%"; };
@@ -298,7 +298,7 @@ void LuckySevenView::showOutputMode (int mode)
     mix.slider.repaint();
 }
 
-void LuckySevenView::changeListenerCallback (juce::ChangeBroadcaster* source)
+void LuckyReverbView::changeListenerCallback (juce::ChangeBroadcaster* source)
 {
     if (source == &audioProcessor.getCatalogue().getDownloader())
     {
@@ -309,7 +309,7 @@ void LuckySevenView::changeListenerCallback (juce::ChangeBroadcaster* source)
     requestRefresh();
 }
 
-void LuckySevenView::requestRefresh()
+void LuckyReverbView::requestRefresh()
 {
     if (juce::Time::getMillisecondCounter() - lastRefreshMs >= refreshIntervalMs)
         refreshItems();
@@ -317,7 +317,7 @@ void LuckySevenView::requestRefresh()
         itemsDirty = true;
 }
 
-void LuckySevenView::refreshItems()
+void LuckyReverbView::refreshItems()
 {
     itemsDirty = false;
     lastRefreshMs = juce::Time::getMillisecondCounter();
@@ -339,7 +339,7 @@ void LuckySevenView::refreshItems()
     repaint();
 }
 
-const lucky::BrowserItem* LuckySevenView::selectedItem() const
+const lucky::BrowserItem* LuckyReverbView::selectedItem() const
 {
     for (const auto& item : items)
         if (item.entry.id() == shownSelection)
@@ -347,7 +347,7 @@ const lucky::BrowserItem* LuckySevenView::selectedItem() const
     return nullptr;
 }
 
-void LuckySevenView::applyAccent()
+void LuckyReverbView::applyAccent()
 {
     const auto* item = selectedItem();
     favouriteButton.setToggleState (item != nullptr && item->favourite, juce::dontSendNotification);
@@ -376,7 +376,7 @@ void LuckySevenView::applyAccent()
     favouriteButton.repaint();
 }
 
-void LuckySevenView::stepProgram (int delta)
+void LuckyReverbView::stepProgram (int delta)
 {
     if (items.empty())
         return;
@@ -390,7 +390,7 @@ void LuckySevenView::stepProgram (int delta)
     audioProcessor.selectIr (ordered[static_cast<size_t> ((index + delta + count) % count)].entry.id());
 }
 
-void LuckySevenView::timerCallback()
+void LuckyReverbView::timerCallback()
 {
     if (itemsDirty && juce::Time::getMillisecondCounter() - lastRefreshMs >= refreshIntervalMs)
         refreshItems();
@@ -431,7 +431,7 @@ void LuckySevenView::timerCallback()
     }
 }
 
-void LuckySevenView::showMenu()
+void LuckyReverbView::showMenu()
 {
     auto& catalogue = audioProcessor.getCatalogue();
     const auto root = catalogue.getRoot();
@@ -449,12 +449,12 @@ void LuckySevenView::showMenu()
     {
         juce::PopupMenu actions;
         actions.addItem ("Show in Finder", extra.exists(), false, [extra] { extra.revealToUser(); });
-        actions.addItem ("Remove from Lucky Seven", [&catalogue, extra] { catalogue.removeRoot (extra); });
+        actions.addItem ("Remove from Lucky Reverb", [&catalogue, extra] { catalogue.removeRoot (extra); });
         folders.addSubMenu (extra.getFullPathName() + (extra.isDirectory() ? juce::String() : " (missing)"), actions);
     }
 
     juce::PopupMenu menu;
-    menu.addSectionHeader (juce::String ("Lucky Seven v") + JucePlugin_VersionString);
+    menu.addSectionHeader (juce::String ("Lucky Reverb v") + JucePlugin_VersionString);
     menu.addSubMenu ("IR folders", folders);
     menu.addItem ("Download Bricasti IRs (" + juce::String (lucky::IrDownloader::bricastiArchiveMegabytes) + " MB)",
                   ! catalogue.getDownloader().isBusy(), false, [&catalogue] { catalogue.downloadBricastiIrs(); });
@@ -465,7 +465,7 @@ void LuckySevenView::showMenu()
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuButton));
 }
 
-void LuckySevenView::chooseFolder()
+void LuckyReverbView::chooseFolder()
 {
     chooser = std::make_unique<juce::FileChooser> ("Add an IR folder", juce::File::getSpecialLocation (juce::File::userMusicDirectory),
                                                    juce::String(), true, true);
@@ -481,7 +481,7 @@ void LuckySevenView::chooseFolder()
                           });
 }
 
-void LuckySevenView::paint (juce::Graphics& g)
+void LuckyReverbView::paint (juce::Graphics& g)
 {
     using namespace lucky;
     g.fillAll (theme::background);
@@ -494,7 +494,7 @@ void LuckySevenView::paint (juce::Graphics& g)
     ripple::paint (g, logo.removeFromLeft (28.0f).withSizeKeepingCentre (28.0f, 28.0f), accent);
     g.setColour (theme::text);
     g.setFont (theme::labelFont (15.0f).withStyle ("Bold"));
-    g.drawText ("LUCKY SEVEN", logo.withTrimmedLeft (10.0f), juce::Justification::centredLeft);
+    g.drawText ("LUCKY REVERB", logo.withTrimmedLeft (10.0f), juce::Justification::centredLeft);
 
     g.setColour (theme::background);
     for (const auto x : { logoWidth, getWidth() - iconWidth - tabWidth * 2 - 1, getWidth() - iconWidth })
@@ -532,7 +532,7 @@ void LuckySevenView::paint (juce::Graphics& g)
     g.fillRect (stripBounds.removeFromTop (1));
 }
 
-void LuckySevenView::resized()
+void LuckyReverbView::resized()
 {
     auto bounds = getLocalBounds();
 
@@ -580,8 +580,8 @@ void LuckySevenView::resized()
     browser.setBounds (bounds);
 }
 
-LuckySevenEditor::LuckySevenEditor (LuckySevenProcessor& p)
-    : ScaledEditor (p, LuckySevenView::baseWidth, LuckySevenView::baseHeight), view (p)
+LuckyReverbEditor::LuckyReverbEditor (LuckyReverbProcessor& p)
+    : ScaledEditor (p, LuckyReverbView::baseWidth, LuckyReverbView::baseHeight), view (p)
 {
     view.addWindowSizeMenu = [this] (juce::PopupMenu& menu) { ScaledEditor::addWindowSizeMenu (menu); };
     setView (view);

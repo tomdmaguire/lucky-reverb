@@ -57,7 +57,7 @@ void processSilence (lucky::ReverbEngine& engine, int blocks)
 class ReverbEngineTests final : public juce::UnitTest
 {
 public:
-    ReverbEngineTests() : juce::UnitTest ("ReverbEngine", "Lucky Seven") {}
+    ReverbEngineTests() : juce::UnitTest ("ReverbEngine", "Lucky Reverb") {}
 
     void runTest() override
     {

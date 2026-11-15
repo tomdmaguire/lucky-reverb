@@ -17,7 +17,7 @@ bool IrLoader::Shape::differsFrom (const Shape& other) const noexcept
 }
 
 IrLoader::IrLoader (ReverbEngine& engineToFeed, std::atomic<float>& decayPercentSource, std::atomic<float>& dampingHzSource)
-    : juce::Thread ("Lucky Seven IR loader"), engine (engineToFeed), decayPercent (decayPercentSource), dampingHz (dampingHzSource)
+    : juce::Thread ("Lucky Reverb IR loader"), engine (engineToFeed), decayPercent (decayPercentSource), dampingHz (dampingHzSource)
 {
     startThread();
 }

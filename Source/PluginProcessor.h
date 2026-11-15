@@ -5,7 +5,7 @@
 #include "ir/IrCatalogue.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
-class LuckySevenProcessor final : public juce::AudioProcessor,
+class LuckyReverbProcessor final : public juce::AudioProcessor,
                                   private juce::ChangeListener
 {
 public:
@@ -32,8 +32,8 @@ public:
     static constexpr int stateVersion = 2;
     static inline const juce::Identifier slotIndexProperty { "index" };
 
-    LuckySevenProcessor();
-    ~LuckySevenProcessor() override;
+    LuckyReverbProcessor();
+    ~LuckyReverbProcessor() override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
@@ -111,5 +111,5 @@ private:
     std::atomic<float>* widthPercent = nullptr;
     double hostSampleRate = 48000.0;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckySevenProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuckyReverbProcessor)
 };

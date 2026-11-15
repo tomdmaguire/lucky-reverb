@@ -51,7 +51,7 @@ int main (int argc, char** argv)
 {
     if (argc < 3)
     {
-        std::cerr << "usage: LuckySevenProbe <plugin.vst3> <mix parameter name>\n";
+        std::cerr << "usage: LuckyReverbProbe <plugin.vst3> <mix parameter name>\n";
         return 1;
     }
 

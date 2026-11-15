@@ -11,7 +11,7 @@ constexpr int chunkSize = 1 << 16;
 constexpr juce::uint32 notifyIntervalMs = 100;
 constexpr juce::int64 minimumFreeBytes = 3LL * 1024 * 1024 * 1024;
 constexpr juce::int64 unpackMarginBytes = 64LL * 1024 * 1024;
-const juce::String partialFileName { ".lucky-seven-download.zip" };
+const juce::String partialFileName { ".lucky-reverb-download.zip" };
 
 juce::String megabytes (juce::int64 bytes)
 {
@@ -25,7 +25,7 @@ bool shouldExtract (const juce::String& entryName)
 }
 } // namespace
 
-IrDownloader::IrDownloader() : juce::Thread ("Lucky Seven IR download") {}
+IrDownloader::IrDownloader() : juce::Thread ("Lucky Reverb IR download") {}
 
 IrDownloader::~IrDownloader()
 {

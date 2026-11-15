@@ -57,11 +57,11 @@ bool waitFor (Condition condition)
 class IrLoaderTests final : public juce::UnitTest
 {
 public:
-    IrLoaderTests() : juce::UnitTest ("IrLoader", "Lucky Seven") {}
+    IrLoaderTests() : juce::UnitTest ("IrLoader", "Lucky Reverb") {}
 
     void runTest() override
     {
-        const auto workspace = juce::File::createTempFile ("lucky-seven-loader");
+        const auto workspace = juce::File::createTempFile ("lucky-reverb-loader");
         workspace.createDirectory();
         const auto good = workspace.getChildFile ("Room.wav");
         writeDecayingIr (good);

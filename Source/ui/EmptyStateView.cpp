@@ -88,7 +88,7 @@ void EmptyStateView::paint (juce::Graphics& g)
     area.removeFromTop (8);
     g.setColour (theme::textDim);
     g.setFont (juce::FontOptions (13.5f));
-    g.drawFittedText ("Lucky Seven plays impulse responses from this folder:", area.removeFromTop (20), juce::Justification::centred, 1);
+    g.drawFittedText ("Lucky Reverb plays impulse responses from this folder:", area.removeFromTop (20), juce::Justification::centred, 1);
 
     g.setColour (theme::text);
     g.setFont (juce::FontOptions (13.0f));

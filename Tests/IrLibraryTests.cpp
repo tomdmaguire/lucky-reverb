@@ -3,7 +3,7 @@
 class IrLibraryTests final : public juce::UnitTest
 {
 public:
-    IrLibraryTests() : juce::UnitTest ("IrLibrary", "Lucky Seven") {}
+    IrLibraryTests() : juce::UnitTest ("IrLibrary", "Lucky Reverb") {}
 
     void runTest() override
     {
@@ -60,11 +60,11 @@ static IrLibraryTests irLibraryTests;
 class CustomLibraryTests final : public juce::UnitTest
 {
 public:
-    CustomLibraryTests() : juce::UnitTest ("CustomLibrary", "Lucky Seven") {}
+    CustomLibraryTests() : juce::UnitTest ("CustomLibrary", "Lucky Reverb") {}
 
     void runTest() override
     {
-        const auto root = juce::File::createTempFile ("lucky-seven-scan");
+        const auto root = juce::File::createTempFile ("lucky-reverb-scan");
         root.createDirectory();
 
         writeWav (root.getChildFile ("Samplicity quad/1 Halls 01 Large Hall, 48K.wav"), 4);
@@ -99,7 +99,7 @@ public:
 private:
     void testReadLimits()
     {
-        const auto workspace = juce::File::createTempFile ("lucky-seven-limits");
+        const auto workspace = juce::File::createTempFile ("lucky-reverb-limits");
         constexpr double rate = 8000.0;
 
         beginTest ("reads at most 30 s of a long file and fades out the cut");
@@ -142,7 +142,7 @@ private:
 
     void testMultipleRootsAndPairs()
     {
-        const auto workspace = juce::File::createTempFile ("lucky-seven-roots");
+        const auto workspace = juce::File::createTempFile ("lucky-reverb-roots");
         const auto bricasti = workspace.getChildFile ("Bricasti");
         const auto ableton = workspace.getChildFile ("Ableton IRs");
         const auto mine = workspace.getChildFile ("Mine");

@@ -33,7 +33,7 @@ jobs:
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLUCKY_LABS_DIR="$GITHUB_WORKSPACE/lucky-labs"
 
       - name: Build plugins and tests
-        run: cmake --build build --target LuckySeven_VST3 LuckySeven_AU LuckySevenTests
+        run: cmake --build build --target LuckyReverb_VST3 LuckyReverb_AU LuckyReverbTests
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
@@ -41,6 +41,6 @@ jobs:
       - name: Validate the Audio Unit
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/LuckySeven_artefacts/Release/AU/Lucky Seven.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/LuckyReverb_artefacts/Release/AU/Lucky Reverb.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aufx Lsv7 Lcky

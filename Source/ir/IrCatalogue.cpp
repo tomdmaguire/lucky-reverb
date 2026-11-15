@@ -13,7 +13,7 @@ juce::File cacheFile()
 {
     return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
         .getChildFile ("Application Support")
-        .getChildFile ("Lucky Seven")
+        .getChildFile ("Lucky Reverb")
         .getChildFile ("analysis.json");
 }
 
@@ -48,7 +48,7 @@ std::optional<DecayProfile> profileFromVar (const juce::var& value)
 }
 } // namespace
 
-IrCatalogue::IrCatalogue() : juce::Thread ("Lucky Seven IR analysis")
+IrCatalogue::IrCatalogue() : juce::Thread ("Lucky Reverb IR analysis")
 {
     for (const auto& id : juce::StringArray::fromLines (settings->getString (favouritesKey)))
         if (id.isNotEmpty())
@@ -76,22 +76,22 @@ IrCatalogue::~IrCatalogue()
 
 juce::File IrCatalogue::defaultRoot()
 {
-    return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Lucky Seven").getChildFile ("IRs");
+    return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Lucky Reverb").getChildFile ("IRs");
 }
 
 juce::File IrCatalogue::getRoot() const
 {
-    if (const auto override = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_IR_ROOT_OVERRIDE", {}); override.isNotEmpty())
+    if (const auto override = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_IR_ROOT_OVERRIDE", {}); override.isNotEmpty())
         return juce::File (override);
     return defaultRoot();
 }
 
 juce::Array<juce::File> IrCatalogue::getExtraRoots() const
 {
-    if (juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_IR_ROOT_OVERRIDE", {}).isNotEmpty())
+    if (juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_IR_ROOT_OVERRIDE", {}).isNotEmpty())
         return {};
 
-    if (const auto extra = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_EXTRA_IR_ROOT", {}); extra.isNotEmpty())
+    if (const auto extra = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_EXTRA_IR_ROOT", {}); extra.isNotEmpty())
         return { juce::File (extra) };
 
     juce::Array<juce::File> folders;

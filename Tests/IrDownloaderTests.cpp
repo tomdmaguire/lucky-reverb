@@ -10,7 +10,7 @@ class TestServer final : private juce::Thread
 public:
     using Handler = std::function<void (juce::StreamingSocket&, const std::function<bool()>& stopping)>;
 
-    explicit TestServer (Handler handlerToUse) : juce::Thread ("Lucky Seven test server"), handler (std::move (handlerToUse))
+    explicit TestServer (Handler handlerToUse) : juce::Thread ("Lucky Reverb test server"), handler (std::move (handlerToUse))
     {
         std::signal (SIGPIPE, SIG_IGN);
         listener.createListener (0, "127.0.0.1");
@@ -62,11 +62,11 @@ lucky::IrDownloader::Status waitUntilIdle (lucky::IrDownloader& downloader, int 
 class IrDownloaderTests final : public juce::UnitTest
 {
 public:
-    IrDownloaderTests() : juce::UnitTest ("IrDownloader", "Lucky Seven") {}
+    IrDownloaderTests() : juce::UnitTest ("IrDownloader", "Lucky Reverb") {}
 
     void runTest() override
     {
-        const auto workspace = juce::File::createTempFile ("lucky-seven-download");
+        const auto workspace = juce::File::createTempFile ("lucky-reverb-download");
         workspace.createDirectory();
         const auto archive = workspace.getChildFile ("archive.zip");
         const auto destination = workspace.getChildFile ("IRs");
@@ -91,7 +91,7 @@ public:
         expect (destination.getChildFile ("Samplicity quad channel files, 48 Khz/1 Halls 01 Large Hall, 48K.wav").existsAsFile());
         expect (! destination.getChildFile ("Samplicity left-right files, 48 Khz").exists());
         expect (! destination.getChildFile ("__MACOSX").exists());
-        expect (! destination.getChildFile (".lucky-seven-download.zip").exists());
+        expect (! destination.getChildFile (".lucky-reverb-download.zip").exists());
 
         beginTest ("reports a failure for a missing archive");
         lucky::IrDownloader failing;
@@ -107,7 +107,7 @@ public:
 
         workspace.deleteRecursively();
 
-        const auto realTarget = juce::SystemStats::getEnvironmentVariable ("LUCKY_SEVEN_REAL_DOWNLOAD", {});
+        const auto realTarget = juce::SystemStats::getEnvironmentVariable ("LUCKY_REVERB_REAL_DOWNLOAD", {});
         if (realTarget.isEmpty())
             return;
 
@@ -165,7 +165,7 @@ private:
 
         juce::Thread::sleep (1500);
         expect (downloader.getStatus().stage == lucky::IrDownloader::Stage::idle, downloader.getStatus().detail);
-        expect (! destination.getChildFile (".lucky-seven-download.zip").exists());
+        expect (! destination.getChildFile (".lucky-reverb-download.zip").exists());
     }
 
     void testUnpackFailure (const juce::File& workspace, const juce::File& archive)
