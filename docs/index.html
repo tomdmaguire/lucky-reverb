@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lucky Seven</title>
-<meta name="description" content="Lucky Seven: a free convolution reverb for macOS. Dial in the right reverb, fast. Explore reverbs on a visual map, shape the tone and tail, blend to taste. Works with Samplicity's free Bricasti M7 captures and any impulse-response library.">
-<meta property="og:title" content="Lucky Seven">
+<title>Lucky Reverb</title>
+<meta name="description" content="Lucky Reverb: a free convolution reverb for macOS. Dial in the right reverb, fast. Explore reverbs on a visual map, shape the tone and tail, blend to taste. Works with Samplicity's free Bricasti M7 captures and any impulse-response library.">
+<meta property="og:title" content="Lucky Reverb">
 <meta property="og:description" content="Dial in the right reverb, fast. Explore reverbs on a visual map, shape the tone and tail, blend to taste. Free for macOS, VST3 and AU.">
-<meta property="og:image" content="https://tomdmaguire.github.io/lucky-seven/assets/map.png">
+<meta property="og:image" content="https://tomdmaguire.github.io/lucky-reverb/assets/map.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -50,7 +50,7 @@
   .brand img { width: 30px; height: 30px; }
   .brand span { font-family: var(--display); font-weight: 600; letter-spacing: 0.14em; font-size: 17px; }
   nav { display: flex; gap: 22px; }
-  nav a { color: var(--dim); text-decoration: none; font-family: var(--display); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; font-size: 14px; }
+  nav a { white-space: nowrap; color: var(--dim); text-decoration: none; font-family: var(--display); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; font-size: 14px; }
   nav a:hover { color: var(--text); }
 
   .hero { padding-block: 72px 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
@@ -67,8 +67,11 @@
 
   .digit { justify-self: center; width: min(100%, 300px); aspect-ratio: 1; }
   .digit svg { width: 100%; height: 100%; overflow: visible; }
-  .digit .lit { stroke: var(--gold); filter: drop-shadow(0 0 10px rgba(214, 183, 133, 0.55)); }
-  .digit .unlit { stroke: var(--gold); opacity: 0.1; }
+  .digit .ring { fill: none; stroke: var(--gold); stroke-width: 2; }
+  .digit .ring:nth-of-type(1) { opacity: 0.75; }
+  .digit .ring:nth-of-type(2) { opacity: 0.45; }
+  .digit .ring:nth-of-type(3) { opacity: 0.2; }
+  .digit .dot { fill: var(--gold); filter: drop-shadow(0 0 10px rgba(214, 183, 133, 0.55)); }
 
   .shot { margin: 8px 0 0; }
   .shot img { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
@@ -111,8 +114,9 @@
   .notes p { margin: 0; }
 
   footer { border-top: 1px solid var(--line); padding-block: 36px 48px; color: var(--dim); font-size: 14px; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
-  footer p { margin: 0; max-width: 70ch; }
+  footer .wrap { display: grid; gap: 12px; }
+  footer .lead { color: var(--text); }
+  footer p { margin: 0; }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: minmax(0, 1fr); padding-top: 48px; gap: 24px; }
@@ -129,12 +133,12 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo.svg" alt=""><span>LUCKY SEVEN</span></a>
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt=""><span>LUCKY REVERB</span></a>
     <nav aria-label="Sections">
       <a class="optional" href="#features">Features</a>
       <a class="optional" href="#ableton">Ableton</a>
-      <a href="#install">Install</a>
-      <a href="https://github.com/tomdmaguire/lucky-seven">GitHub</a>
+      <a class="optional" href="#install">Install</a>
+      <a href="https://tomdmaguire.github.io/lucky-labs/">More plugins</a>
     </nav>
   </div>
 </header>
@@ -143,33 +147,23 @@
   <div class="wrap">
     <div class="hero">
       <div>
-        <span class="label">Free convolution reverb for macOS &middot; VST&reg;3 &amp; AU</span>
+        <span class="label">Free convolution reverb for macOS &middot; VST3 &amp; AU</span>
         <h1>Dial in the right reverb, fast.</h1>
-        <p><strong>Explore reverbs on a visual map, shape the tone and tail, blend to taste.</strong> Lucky Seven comes with 134 reverbs captured from the Bricasti M7, and works with any impulse-response library you already own.</p>
+        <p><strong>A true-stereo convolution reverb for real mixes. Find the right space by ear on a map, then shape the tail and tone and blend it in.</strong> Lucky Reverb comes with 134 reverbs captured from the Bricasti M7, and works with any impulse-response library you already own.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/tomdmaguire/lucky-seven/releases/latest/download/Lucky-Seven.pkg">Download for Mac</a>
+          <a class="button primary" href="https://github.com/tomdmaguire/lucky-reverb/releases/latest/download/Lucky-Reverb.pkg">Download for Mac</a>
           <a class="button secondary" href="#install">How to install</a>
         </div>
         <p class="specs">Free and open source &middot; Apple Silicon &amp; Intel &middot; macOS 13 or newer</p>
       </div>
 
       <div class="digit" aria-hidden="true">
-        <svg viewBox="0 0 64 64">
-          <g fill="none" stroke-width="5.5" stroke-linecap="round">
-            <path class="lit" d="M22 14 H42"/>
-            <path class="lit" d="M45 17 V30"/>
-            <path class="lit" d="M45 35 V48"/>
-            <path class="unlit" d="M19 17 V30"/>
-            <path class="unlit" d="M22 32.5 H42"/>
-            <path class="unlit" d="M19 35 V48"/>
-            <path class="unlit" d="M22 51 H42"/>
-          </g>
-        </svg>
+        <svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="11.5"/><circle class="ring" cx="32" cy="32" r="18"/><circle class="ring" cx="32" cy="32" r="24.5"/><circle class="dot" cx="32" cy="32" r="5"/></svg>
       </div>
     </div>
 
     <figure class="shot">
-      <img src="assets/map.png" width="1800" height="1200" alt="Lucky Seven's sound map: 134 coloured dots plotted by decay time and brightness with Vienna Hall selected, and the pre-delay, decay, width, low cut, damping and mix knobs below.">
+      <img src="assets/map.png" width="1800" height="1200" alt="Lucky Reverb's sound map: 134 coloured dots plotted by decay time and brightness with Vienna Hall selected, and the pre-delay, decay, width, low cut, damping and mix knobs below.">
       <figcaption>The sound map. Each dot sits by how long its tail lasts (left to right) and how bright it sounds (bottom to top).</figcaption>
     </figure>
   </div>
@@ -179,6 +173,10 @@
       <span class="label">What it does</span>
       <h2>Everything you need. Nothing you don't.</h2>
       <div class="features">
+        <div class="feature" style="--dot: var(--green)">
+          <h3>Every reverb on a map</h3>
+          <p>Each impulse response is placed by how long its tail lasts and how bright it sounds, so you find the right sound by ear instead of by name. The arrow keys hop between neighbours while you listen, search and category filters narrow it down, and there's a list view and favourites too.</p>
+        </div>
         <div class="feature" style="--dot: var(--gold)">
           <h3>Works with the Bricasti M7 set</h3>
           <p>Samplicity's 134 free captures, downloaded in one click: halls, plates, rooms, chambers, ambiences and spaces from the most sought-after reverb unit there is.</p>
@@ -186,10 +184,6 @@
         <div class="feature" style="--dot: var(--violet)">
           <h3>Bring your own IRs</h3>
           <p>Add as many folders of WAV, AIFF or FLAC impulse responses as you like: your own captures, free packs, whole libraries. Each subfolder becomes a category on the map, left/right file pairs play in true stereo, and every control works on them.</p>
-        </div>
-        <div class="feature" style="--dot: var(--green)">
-          <h3>Every reverb on a map</h3>
-          <p>Each impulse response is placed by how long its tail lasts and how bright it sounds, so you find the right sound by ear instead of by name. The arrow keys hop between neighbours while you listen, search and category filters narrow it down, and there's a list view and favourites too.</p>
         </div>
         <div class="feature" style="--dot: var(--pink)">
           <h3>Shorten any tail</h3>
@@ -228,13 +222,13 @@
       <h2>Use it with Ableton's Convolution Reverb pack.</h2>
       <div class="split">
         <div class="split-text">
-          <p>If you have Ableton's <strong>Convolution Reverb</strong> pack, its 480-odd impulse responses (real places, halls, plates, springs, drum rooms and some genuinely strange spaces) load straight into Lucky Seven.</p>
-          <p>In Lucky Seven, open the <strong>&middot;&middot;&middot;</strong> menu, choose <strong>IR folders &rarr; Add a folder&hellip;</strong> and pick:</p>
+          <p>If you have Ableton's <strong>Convolution Reverb</strong> pack, its 480-odd impulse responses (real places, halls, plates, springs, drum rooms and some genuinely strange spaces) load straight into Lucky Reverb.</p>
+          <p>In Lucky Reverb, open the <strong>&middot;&middot;&middot;</strong> menu, choose <strong>IR folders &rarr; Add a folder&hellip;</strong> and pick:</p>
           <div class="command">
             <pre id="ableton-path">~/Music/Ableton/Factory Packs/Convolution Reverb/IRs</pre>
             <button type="button" data-copy="ableton-path">Copy</button>
           </div>
-          <p>Press <code>Cmd</code> + <code>Shift</code> + <code>G</code> in the folder dialog and paste that path to jump straight there. Lucky Seven tidies the pack's numbered folders into categories and plays its left/right file pairs in true stereo.</p>
+          <p>Press <code>Cmd</code> + <code>Shift</code> + <code>G</code> in the folder dialog and paste that path to jump straight there. Lucky Reverb tidies the pack's numbered folders into categories and plays its left/right file pairs in true stereo.</p>
         </div>
         <figure class="shot">
           <img src="assets/with-ableton.png" width="1800" height="1200" loading="lazy" alt="The sound map with Ableton's Convolution Reverb pack loaded: 481 reverbs in 11 categories, with German Concert Hall selected.">
@@ -252,13 +246,13 @@
         <li>
           <div>
             <h3>Download the installer</h3>
-            <p><a href="https://github.com/tomdmaguire/lucky-seven/releases/latest/download/Lucky-Seven.pkg">Download Lucky-Seven.pkg</a> and double-click it.</p>
+            <p><a href="https://github.com/tomdmaguire/lucky-reverb/releases/latest/download/Lucky-Reverb.pkg">Download Lucky-Reverb.pkg</a> and double-click it.</p>
           </div>
         </li>
         <li>
           <div>
             <h3>Give the installer permission to run</h3>
-            <p>macOS blocks the installer the first time with <em>&ldquo;Lucky-Seven.pkg&rdquo; Not Opened</em>, because Lucky Seven isn't signed or notarised by Apple (that needs a paid developer account). To allow it:</p>
+            <p>macOS blocks the installer the first time with <em>&ldquo;Lucky-Reverb.pkg&rdquo; Not Opened</em>, because Lucky Reverb isn't signed or notarised by Apple (that needs a paid developer account). To allow it:</p>
             <ol class="substeps">
               <li>Click <strong>Done</strong> (not Move to Trash).</li>
               <li>Open <strong>System Settings &rarr; Privacy &amp; Security</strong> and scroll down to Security.</li>
@@ -276,26 +270,26 @@
         <li>
           <div>
             <h3>Open it in your DAW</h3>
-            <p>Add Lucky Seven to a track (rescan plug-ins first if it doesn't appear).</p>
+            <p>Add Lucky Reverb to a track (rescan plug-ins first if it doesn't appear).</p>
           </div>
         </li>
       </ol>
 
       <details class="manual">
         <summary>Prefer to install by hand?</summary>
-        <p>Download the zip from the <a href="https://github.com/tomdmaguire/lucky-seven/releases/latest">releases page</a> and copy <code>Lucky Seven.vst3</code> into <code>~/Library/Audio/Plug-Ins/VST3</code> and <code>Lucky Seven.component</code> into <code>~/Library/Audio/Plug-Ins/Components</code>. Those folders may be empty; that's normal. Then unblock the plug-ins in Terminal:</p>
+        <p>Download the zip from the <a href="https://github.com/tomdmaguire/lucky-reverb/releases/latest">releases page</a> and copy <code>Lucky Reverb.vst3</code> into <code>~/Library/Audio/Plug-Ins/VST3</code> and <code>Lucky Reverb.component</code> into <code>~/Library/Audio/Plug-Ins/Components</code>. Those folders may be empty; that's normal. Then unblock the plug-ins in Terminal:</p>
         <div class="command">
-          <pre id="unblock">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Lucky Seven.vst3"
-xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Lucky Seven.component"</pre>
+          <pre id="unblock">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Lucky Reverb.vst3"
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Lucky Reverb.component"</pre>
           <button type="button" data-copy="unblock">Copy</button>
         </div>
-        <p>For the impulse responses, either click Download Bricasti IRs in the plugin, or download <a href="https://cdn.samplicity.com/downloads/Samplicity%20-%20Bricasti%20IRs%20version%202023-10.zip"><code>Samplicity - Bricasti IRs version 2023-10.zip</code></a> yourself and move the unzipped folder into <code>~/Music/Lucky Seven/IRs</code>.</p>
+        <p>For the impulse responses, either click Download Bricasti IRs in the plugin, or download <a href="https://cdn.samplicity.com/downloads/Samplicity%20-%20Bricasti%20IRs%20version%202023-10.zip"><code>Samplicity - Bricasti IRs version 2023-10.zip</code></a> yourself and move the unzipped folder into <code>~/Music/Lucky Reverb/IRs</code>.</p>
       </details>
 
       <details class="manual">
         <summary>Updating or removing</summary>
-        <p>The installer replaces the old version. If you ever copied Lucky Seven into <code>~/Library/Audio/Plug-Ins</code> by hand, delete those copies so your DAW doesn't load the old one.</p>
-        <p>To remove Lucky Seven, delete <code>Lucky Seven.vst3</code> and <code>Lucky Seven.component</code> from <code>/Library/Audio/Plug-Ins/VST3</code> and <code>/Library/Audio/Plug-Ins/Components</code>. Your IRs stay in <code>~/Music/Lucky Seven</code>.</p>
+        <p>The installer replaces the old version. If you ever copied Lucky Reverb into <code>~/Library/Audio/Plug-Ins</code> by hand, delete those copies so your DAW doesn't load the old one.</p>
+        <p>To remove Lucky Reverb, delete <code>Lucky Reverb.vst3</code> and <code>Lucky Reverb.component</code> from <code>/Library/Audio/Plug-Ins/VST3</code> and <code>/Library/Audio/Plug-Ins/Components</code>. Your IRs stay in <code>~/Music/Lucky Reverb</code>.</p>
       </details>
     </div>
   </section>
@@ -315,11 +309,11 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Lucky Seven.
         </div>
         <div>
           <h3>Open source</h3>
-          <p>The code is on <a href="https://github.com/tomdmaguire/lucky-seven">GitHub</a> under the AGPLv3. Bug reports and ideas are welcome as issues.</p>
+          <p>The code is on <a href="https://github.com/tomdmaguire/lucky-reverb">GitHub</a> under the AGPLv3. Bug reports, ideas and pull requests are welcome.</p>
         </div>
         <div>
           <h3>About the IRs</h3>
-          <p>The Bricasti M7 sounds are Samplicity's free captures, fetched straight from Samplicity the first time you open Lucky Seven. Thanks to Samplicity for sharing them.</p>
+          <p>The Bricasti M7 sounds are Samplicity's free captures, fetched straight from Samplicity the first time you open Lucky Reverb. Thanks to Samplicity for sharing them.</p>
         </div>
       </div>
     </div>
@@ -328,7 +322,8 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Lucky Seven.
 
 <footer>
   <div class="wrap">
-    <p>Lucky Seven by <a href="https://github.com/tomdmaguire">Tom Maguire</a>. Free and open source under the AGPLv3. Built with JUCE; interface set in Barlow (SIL Open Font License).</p>
+    <p class="lead">Lucky Reverb is part of <a href="https://tomdmaguire.github.io/lucky-labs/">Lucky Labs</a>, alongside <a href="https://tomdmaguire.github.io/lucky-compressor/">Lucky Compressor</a> and <a href="https://tomdmaguire.github.io/lucky-reference/">Lucky Reference</a>. The source is on <a href="https://github.com/tomdmaguire/lucky-reverb">GitHub</a>.</p>
+    <p>Lucky Reverb by <a href="https://github.com/tomdmaguire">Tom Maguire</a>. Free and open source under the AGPLv3. Built with JUCE; interface set in Barlow (SIL Open Font License).</p>
     <p>Not affiliated with Bricasti Design or Samplicity. Bricasti and M7 are trademarks of Bricasti Design. Ableton is a trademark of Ableton AG. VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units is a trademark of Apple Inc.</p>
   </div>
 </footer>
