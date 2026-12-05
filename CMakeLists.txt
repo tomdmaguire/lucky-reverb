@@ -71,6 +71,7 @@ target_compile_definitions(LuckyReverb PUBLIC
 target_link_libraries(LuckyReverb
     PRIVATE
         lucky_ui
+        lucky_dsp
         LuckyLabsFonts
         juce::juce_audio_utils
         juce::juce_dsp
@@ -104,6 +105,7 @@ target_compile_definitions(LuckyReverbTests PRIVATE
 
 target_link_libraries(LuckyReverbTests
     PRIVATE
+        lucky_dsp
         juce::juce_audio_formats
         juce::juce_dsp
         juce::juce_data_structures
@@ -120,7 +122,7 @@ target_sources(LuckyReverbBench PRIVATE tools/Benchmark.cpp ${LUCKY_REVERB_CORE_
 target_include_directories(LuckyReverbBench PRIVATE Source)
 target_compile_definitions(LuckyReverbBench PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
 target_link_libraries(LuckyReverbBench
-    PRIVATE juce::juce_audio_formats juce::juce_dsp juce::juce_data_structures
+    PRIVATE lucky_dsp juce::juce_audio_formats juce::juce_dsp juce::juce_data_structures
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 
 juce_add_console_app(LuckyReverbProbe PRODUCT_NAME "Lucky Reverb Probe")
