@@ -1,4 +1,5 @@
 #include "ReverbEngine.h"
+#include <lucky_dsp/lucky_dsp.h>
 
 namespace lucky
 {
@@ -168,16 +169,8 @@ void ReverbEngine::loadIr (TrueStereoIr&& ir)
         if (juce::approximatelyEqual (ir.sampleRate, hostRate) || source.getNumSamples() == 0)
             return source;
 
-        const auto ratio = ir.sampleRate / hostRate;
-        const auto length = static_cast<int> (std::ceil (source.getNumSamples() / ratio));
-        juce::AudioBuffer<float> resampled (source.getNumChannels(), length);
-        for (int ch = 0; ch < source.getNumChannels(); ++ch)
-        {
-            juce::WindowedSincInterpolator interpolator;
-            interpolator.process (ratio, source.getReadPointer (ch), resampled.getWritePointer (ch), length,
-                                  source.getNumSamples(), 0);
-        }
-        resampled.applyGain (static_cast<float> (ratio));
+        auto resampled = resampleStereo (source, ir.sampleRate, hostRate);
+        resampled.applyGain (static_cast<float> (ir.sampleRate / hostRate));
         return resampled;
     };
 

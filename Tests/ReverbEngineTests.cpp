@@ -66,6 +66,7 @@ public:
             const auto label = " at " + juce::String (rate / 1000.0, 1) + " kHz";
             testTailAndIdle (rate, label);
             testPredelay (rate, label);
+            testResampledIr (rate, label);
             testWidth (rate, label);
 
             beginTest ("head plus background tail nulls against one full convolution" + label);
@@ -193,6 +194,63 @@ private:
         }
 
         expectWithinAbsoluteError (peakIndex, expectedDelay, 1);
+    }
+
+    void testResampledIr (double rate, const juce::String& label)
+    {
+        beginTest ("a 48 kHz IR keeps its timing and level" + label);
+        constexpr double irRate = 48000.0;
+        constexpr int irLength = 256, impulseAt = 20;
+        juce::AudioBuffer<float> quad (4, irLength);
+        quad.clear();
+        quad.setSample (0, impulseAt, 1.0f);
+        quad.setSample (3, impulseAt, 1.0f);
+
+        lucky::ReverbEngine engine;
+        engine.setNonRealtime (true);
+        engine.prepare (rate, blockSize);
+        engine.setOutputGains (0.0f, 1.0f);
+        engine.reset();
+        engine.loadIr (lucky::splitTrueStereo (quad, irRate));
+        waitForIr (engine, static_cast<int> (std::ceil (irLength * rate / irRate)));
+        processSilence (engine, static_cast<int> (rate / blockSize));
+
+        auto peakIndex = -1;
+        auto peakValue = 0.0f;
+        juce::AudioBuffer<float> block (2, blockSize);
+        for (int b = 0; b < 4; ++b)
+        {
+            block.clear();
+            if (b == 0)
+                for (int ch = 0; ch < 2; ++ch)
+                    block.setSample (ch, 0, 1.0f);
+            engine.process (block);
+            for (int i = 0; i < blockSize; ++i)
+                if (std::abs (block.getSample (0, i)) > peakValue)
+                {
+                    peakValue = std::abs (block.getSample (0, i));
+                    peakIndex = b * blockSize + i;
+                }
+        }
+        expectWithinAbsoluteError (peakIndex, juce::roundToInt (impulseAt * rate / irRate), 1);
+
+        const auto amplitude = 0.5f;
+        const auto step = juce::MathConstants<double>::twoPi * 1000.0 / rate;
+        const auto blocks = static_cast<int> (0.5 * rate / blockSize);
+        double sumSquares = 0.0;
+        int counted = 0;
+        for (int b = 0, n = 0; b < blocks; ++b)
+        {
+            for (int i = 0; i < blockSize; ++i, ++n)
+                for (int ch = 0; ch < 2; ++ch)
+                    block.setSample (ch, i, amplitude * static_cast<float> (std::sin (step * n)));
+            engine.process (block);
+            if (b >= blocks / 2)
+                for (int i = 0; i < blockSize; ++i, ++counted)
+                    sumSquares += block.getSample (0, i) * block.getSample (0, i);
+        }
+        const auto rmsDb = juce::Decibels::gainToDecibels (static_cast<float> (std::sqrt (sumSquares / counted)));
+        expectWithinAbsoluteError (rmsDb, juce::Decibels::gainToDecibels (amplitude / std::sqrt (2.0f)), 0.5f);
     }
 
     void testWidth (double rate, const juce::String& label)
