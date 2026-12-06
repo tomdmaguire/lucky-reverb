@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.0.1
+
+- Impulse responses recorded at a different sample rate from your session now start on time instead of a couple of milliseconds late, keep their full tail, and no longer add aliasing when played in a lower-rate session.
+
 ## v2.0.0
 
 - Lucky Seven is now Lucky Reverb. Sessions saved with Lucky Seven open in Lucky Reverb with their settings.
